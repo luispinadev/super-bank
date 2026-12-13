@@ -1,0 +1,62 @@
+{
+  "users": [
+    { "id": 1, "creationDate": "2025-01-15T09:30:00.000Z" },
+    { "id": 2, "creationDate": "2025-06-02T14:05:00.000Z" }
+  ],
+  "customers": [
+    { "id": 1, "userId": 1, "firstName": "Ada", "lastName": "Lovelace" },
+    { "id": 2, "userId": 2, "firstName": "Alan", "lastName": "Turing" }
+  ],
+  "accounts": [
+    {
+      "id": 1,
+      "ownerId": 1,
+      "currency": "EUR",
+      "balance": 12500.5,
+      "iban": "DK5000400440116243",
+      "name": "Main account"
+    },
+    {
+      "id": 2,
+      "ownerId": 1,
+      "currency": "USD",
+      "balance": 3200,
+      "iban": "DK3200400440116244",
+      "name": "Travel"
+    },
+    {
+      "id": 3,
+      "ownerId": 2,
+      "currency": "GBP",
+      "balance": 870.25,
+      "iban": "GB29NWBK60161331926819",
+      "name": "Everyday"
+    }
+  ],
+  "transactions": [
+    {
+      "id": 1,
+      "originAccount": 1,
+      "destinationAccount": 2,
+      "date": "2026-11-28T10:00:00.000Z",
+      "amount": 500,
+      "currency": "EUR"
+    },
+    {
+      "id": 2,
+      "originAccount": 3,
+      "destinationAccount": 1,
+      "date": "2026-12-01T16:45:00.000Z",
+      "amount": 120,
+      "currency": "GBP"
+    },
+    {
+      "id": 3,
+      "originAccount": 2,
+      "destinationAccount": 3,
+      "date": "2026-12-10T08:15:00.000Z",
+      "amount": 75.5,
+      "currency": "USD"
+    }
+  ]
+}

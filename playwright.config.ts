@@ -34,18 +34,29 @@ export default defineConfig({
 
   /* Configure projects for major browsers */
   projects: [
+    /* Mock API tests: browserless, run once (they share the mock DB file). */
+    {
+      name: 'api',
+      testMatch: /api\.spec\.ts/,
+      fullyParallel: false,
+      use: { baseURL: process.env.API_BASE_URL ?? 'http://localhost:3000' },
+    },
+
     {
       name: 'chromium',
+      testIgnore: /api\.spec\.ts/,
       use: { ...devices['Desktop Chrome'] },
     },
 
     {
       name: 'firefox',
+      testIgnore: /api\.spec\.ts/,
       use: { ...devices['Desktop Firefox'] },
     },
 
     {
       name: 'webkit',
+      testIgnore: /api\.spec\.ts/,
       use: { ...devices['Desktop Safari'] },
     },
 
