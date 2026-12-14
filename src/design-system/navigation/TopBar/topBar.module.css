@@ -1,0 +1,9 @@
+/*
+ * Use the MUI theme's `--mui-*` CSS variables here.
+ * See src/design-system/README.md.
+ */
+
+.logo {
+  height: auto;
+  width: auto;
+}

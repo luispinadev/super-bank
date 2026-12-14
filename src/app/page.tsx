@@ -1,28 +1,35 @@
-import Image from 'next/image';
-import { Container } from '@mui/material';
-import styles from './page.module.css';
+import OptionCard from '@/components/home/OptionCard';
+import { PageSection } from '@/design-system/layout/PageSection';
+import TopBar from '@/design-system/navigation/TopBar/TopBar';
+import Box from '@mui/material/Box';
+import Grid from '@mui/material/Grid';
 
 export default function Home() {
+  // login -> display list of existing users, user clicks, go
+  // create -> form with name input, account creator with account name + currency + initial balance (reusable for later create/edit account)
+
   return (
-    <Container className={styles.page}>
-      <main className={styles.main}>
-        <Image
-          className={styles.logo}
-          src="/logo.svg"
-          alt="Super Bank logo"
-          width={227}
-          height={56}
-        />
-        {/* account header with current balance across accounts */}
-        {/* left side: account data */}
-        {/* right side: transaction ledger */}
-        <div className={styles.intro}>
-          <h1>
-            To get started, edit the{' '}
-            <code className={styles.code}>page.tsx</code> file.
-          </h1>
-        </div>
-      </main>
-    </Container>
+    <Box>
+      <TopBar />
+      <PageSection>
+        <Grid container spacing={4}>
+          <Grid size={6}>
+            <OptionCard
+              label="Login to a previously set up account"
+              action="Login"
+              onClick={() => alert('login')}
+            />
+          </Grid>
+
+          <Grid size={6}>
+            <OptionCard
+              label="Create a new account"
+              action="Create Account"
+              onClick={() => alert('Create Account')}
+            />
+          </Grid>
+        </Grid>
+      </PageSection>
+    </Box>
   );
 }

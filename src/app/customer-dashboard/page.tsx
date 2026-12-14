@@ -12,8 +12,9 @@ import TableHead from '@mui/material/TableHead';
 import TableRow from '@mui/material/TableRow';
 import TextField from '@mui/material/TextField';
 import Typography from '@mui/material/Typography';
-import AccountBalanceIcon from '@mui/icons-material/AccountBalance';
 import AddIcon from '@mui/icons-material/Add';
+import Container from '@mui/material/Container';
+import TopBar from '@/design-system/navigation/TopBar/TopBar';
 
 /* -------------------------------------------------------------------------- */
 /* Mock data (to be replaced by the mock API later)                           */
@@ -27,12 +28,6 @@ type Account = {
   currency: Currency;
   balance: number;
 };
-
-const APP_NAME = 'Super Bank';
-
-const NAV_ITEMS = [
-  { label: 'Accounts', href: '/customer-dashboard', active: true },
-];
 
 const ACCOUNTS: Account[] = [
   { id: 1001, ownerId: 2048, currency: 'USD', balance: 18450 },
@@ -83,61 +78,8 @@ const formatMoney = (value: number, currency: Currency) =>
 
 export default function CustomerDashboard() {
   return (
-    <Box sx={{ display: 'flex', minHeight: '100vh', bgcolor: 'grey.50' }}>
-      {/* Sidebar */}
-      <Box
-        component="aside"
-        sx={{
-          width: 240,
-          flexShrink: 0,
-          bgcolor: 'grey.900',
-          color: 'common.white',
-          p: 2,
-        }}
-      >
-        <Stack
-          direction="row"
-          spacing={1.5}
-          sx={{ alignItems: 'center', px: 1, py: 1.5, mb: 2 }}
-        >
-          <Box
-            sx={{
-              width: 32,
-              height: 32,
-              borderRadius: 1,
-              bgcolor: 'primary.main',
-              display: 'grid',
-              placeItems: 'center',
-              fontWeight: 700,
-            }}
-          >
-            L
-          </Box>
-          <Typography variant="h6" component="span" sx={{ fontWeight: 700 }}>
-            {APP_NAME}
-          </Typography>
-        </Stack>
-
-        <Stack component="nav" spacing={0.5}>
-          {NAV_ITEMS.map((item) => (
-            <Button
-              key={item.label}
-              href={item.href}
-              startIcon={<AccountBalanceIcon />}
-              variant={item.active ? 'contained' : 'text'}
-              color={item.active ? 'primary' : 'inherit'}
-              sx={{
-                justifyContent: 'flex-start',
-                textTransform: 'none',
-                py: 1.25,
-                px: 2,
-              }}
-            >
-              {item.label}
-            </Button>
-          ))}
-        </Stack>
-      </Box>
+    <Container>
+      <TopBar />
 
       {/* Main content */}
       <Box component="main" sx={{ flex: 1, minWidth: 0, p: 4 }}>
@@ -314,6 +256,6 @@ export default function CustomerDashboard() {
           </Paper>
         </Box>
       </Box>
-    </Box>
+    </Container>
   );
 }
