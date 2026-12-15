@@ -4,6 +4,7 @@ import { ThemeProvider } from '@mui/material/styles';
 import { Roboto } from 'next/font/google';
 import { theme } from '@/design-system/theme';
 import CssBaseline from '@mui/material/CssBaseline';
+import { AuthSessionProvider } from '@/util/auth';
 
 /**
  * Used by Material UI
@@ -49,10 +50,12 @@ export default function RootLayout({ children }: LayoutProps<'/'>) {
         ref: https://mui.com/material-ui/customization/css-layers/
         */}
         <AppRouterCacheProvider options={{ enableCssLayer: true }}>
-          <ThemeProvider theme={theme}>
-            <CssBaseline enableColorScheme />
-            {children}
-          </ThemeProvider>
+          <AuthSessionProvider>
+            <ThemeProvider theme={theme}>
+              <CssBaseline enableColorScheme />
+              {children}
+            </ThemeProvider>
+          </AuthSessionProvider>
         </AppRouterCacheProvider>
       </body>
     </html>

@@ -69,3 +69,40 @@ And check out the following files:
   - ./playwright.config.ts - Playwright Test configuration
 
 Visit https://playwright.dev/docs/intro for more information
+## Component Tests (Jest + React Testing Library)
+
+Component tests live next to the component they test, named `<Component>.spec.tsx`
+(e.g. `src/features/account-creation/CreateAccountCard.spec.tsx`). Run them with:
+
+```bash
+pnpm test
+```
+
+```bash
+pnpm test --watch
+```
+
+### Setup
+
+- `jest.config.ts` wraps the config with `next/jest`, which compiles TS/TSX with the Next.js compiler (SWC), mocks CSS/image/font imports and loads `.env` files.
+- `testEnvironment: 'jsdom'` gives tests a browser-like DOM.
+- `moduleNameMapper` maps the `@/` import alias to `src/`.
+- `jest.setup.ts` adds the [jest-dom](https://github.com/testing-library/jest-dom) matchers (`toBeVisible`, `toHaveAccessibleDescription`, `toBeRequired`, ...).
+- `/e2e/` is excluded: those are Playwright tests (see above).
+
+### Best practices and patterns
+
+- **Test behaviour, not implementation.** Render the component as it is used, interact with it the way a user would, and assert on what the user sees. Don't reach into component state, props of children or CSS classes.
+- **Query by accessibility first.** Prefer, in order: `getByRole` (with `name`), `getByLabelText`, `getByText`. Use `getByTestId` only as a last resort. If an element is hard to query by role or label, that usually points to an accessibility gap in the component itself.
+- **Scope queries with `within`.** For example `within(dialog).getByRole('button', { name: /create account/i })` avoids matching a similar button elsewhere on the page.
+- **Use `user-event`, not `fireEvent`.** Create one instance per test with `const user = userEvent.setup()` and `await` every interaction (`user.type`, `user.click`, `user.tab`, `user.keyboard`). It fires the full event sequence a real browser would (focus, keydown, input, ...).
+- **Test keyboard access.** Use `user.tab()` and `user.keyboard('{Enter}')` and assert with `toHaveFocus()` to cover WCAG keyboard navigation.
+- **Assert accessibility semantics.** For example `toHaveAttribute('aria-invalid', 'true')`, `toHaveAccessibleDescription('...')` for error messages linked to their input, `toBeRequired()`, and `getByRole('group', { name })` for fieldsets with a legend.
+- **Pick the right query variant:**
+  - `getBy*`: the element must be there now; throws otherwise.
+  - `queryBy*`: returns `null` instead of throwing, for asserting absence.
+  - `findBy*`: async; waits for the element to appear (after an API call, for example).
+  - `waitForElementToBeRemoved`: waits for an element to leave the DOM (e.g. MUI dialogs, which unmount only after their exit transition).
+- **Mock at the boundary only.** Mock `fetch` (or the network layer) and framework hooks that don't exist outside the app (for example `useRouter` from `next/navigation`). Render real child components and real MUI.
+- **Avoid `act()` warnings.** They usually mean a state update happened outside a user-event call or after the test finished. Drive interactions through `user-event` and wait with `findBy*` / `waitFor` instead of calling DOM methods like `element.focus()` directly.
+- **Keep tests independent.** `clearMocks: true` resets mock calls between tests. Set default mock behaviour in `beforeEach`, and override it inside a single test when needed (e.g. a failing API response).

@@ -1,62 +1,46 @@
-import {
-  createContext,
-  useContext,
-  useState,
-  type Dispatch,
-  type ReactNode,
-  type SetStateAction,
-} from 'react';
+'use client';
 
+import { STORAGE_KEYS, useStoredString } from '@/util/storage';
 import { useRouter } from 'next/navigation';
+import { createContext, useContext, type ReactNode } from 'react';
 
 /*
- * User Account Context:
- * state for the currently logged in user's data
+ * Auth session Context:
+ * a very basic state to persist which of our mock users is logged in.
+ * This is deliberatly not a proper implementation, just a utility to have persist a mock userId
+ * to facilitate runtime testing of the customer dashbaord page in the context of this exercise
  */
 
-interface UserAccountState {
-  id: string;
-  userName: string;
-  firstName: string;
-  lastName: string;
+interface AuthSessionState {
+  userId: string | undefined;
 }
 
-interface UserAccountContextValue {
-  userData: UserAccountState;
-  setUserData: Dispatch<SetStateAction<UserAccountState>>;
+interface AuthSessionContextValue extends AuthSessionState {
+  setUserId: (userId: string) => void;
 }
 
-const emptyUserAccount: UserAccountState = {
-  id: '',
-  userName: '',
-  firstName: '',
-  lastName: '',
-};
-
-const UserAccount = createContext<UserAccountContextValue | undefined>(
+const AuthSession = createContext<AuthSessionContextValue | undefined>(
   undefined,
 );
 
-/**
- * Top level wrapper to be used top level.
- * TODO: take prop for "redirect on logout" route
- * TODO: add useEffect to redirect user on a logged-inroute if userData becomes "empty user"
- */
-export function UserDataProvider({ children }: { children: ReactNode }) {
-  const [userData, setUserData] = useState<UserAccountState>(emptyUserAccount);
+export function AuthSessionProvider({ children }: { children: ReactNode }) {
+  const [storedUserId, setStoredUserId] = useStoredString(STORAGE_KEYS.USER_ID);
 
+  // Note: use undefined as falback for when storedUserId is unset, as we do want to have the
+  // "not logged in" case checkable via type rather than string comparison for practicality
+  const userId = storedUserId || undefined;
   return (
-    <UserAccount.Provider value={{ userData, setUserData }}>
+    <AuthSession.Provider value={{ userId, setUserId: setStoredUserId }}>
       {children}
-    </UserAccount.Provider>
+    </AuthSession.Provider>
   );
 }
 
 /**
  * provides data of current user
  */
-export function useUserData(): UserAccountContextValue {
-  const context = useContext(UserAccount);
+export function useAuthSession(): AuthSessionContextValue {
+  const context = useContext(AuthSession);
   if (!context) {
     throw new Error('useUserData must be used within a UserDataProvider');
   }
@@ -64,16 +48,28 @@ export function useUserData(): UserAccountContextValue {
 }
 
 /**
- * set current user
+ * returns a function that sets the current user, to be called from an event handler
  */
-export function login() {}
+export function useLogin() {
+  const { setUserId } = useAuthSession();
+  return (userId: string) => setUserId(userId);
+}
 
 /**
  * clear current user
  */
 export function useLogout() {
-  const userData = useUserData();
-  // TODO: we would also clear anything potentially containing private data here,
-  // like session cache / api data cache / analytics meta or any other thing possibly containing user data here
-  userData.setUserData(emptyUserAccount);
+  const authSession = useAuthSession();
+  const router = useRouter();
+  return () => {
+    // NOTE: real world, we would also clear anything potentially containing private data here,
+    // like session cache / api data cache / analytics meta or any other thing possibly containing user data here
+
+    authSession.setUserId('');
+    // NOTE: this is a naive implementation vulnerable to race condition given
+    // the assumption that authSession would have fully updated before the navigation event.
+    // in a real app, we would likely be listening to changes to auth state to manage this redirect
+    // , or use a sync update method, or a promise chain, etc.
+    router.push('/');
+  };
 }

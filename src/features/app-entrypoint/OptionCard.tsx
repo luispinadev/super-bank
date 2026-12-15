@@ -1,3 +1,5 @@
+'use client';
+
 import Button from '@/design-system/input/Button';
 import Container from '@mui/material/Container';
 import Paper from '@mui/material/Paper';
@@ -15,9 +17,11 @@ export default function OptionCard({
   onClick,
 }: OptionCardProps) {
   return (
-    <Paper component="section">
-      <Container>
-        <Typography>{label}</Typography>
+    <Paper component="section" sx={{ display: 'flex' }}>
+      <Container
+        sx={{ m: 2, p: 1, display: 'flex', flexDirection: 'column', gap: 2 }}
+      >
+        <Typography variant="h6">{label}</Typography>
         <Button.Primary onClick={onClick}>{action}</Button.Primary>
       </Container>
     </Paper>

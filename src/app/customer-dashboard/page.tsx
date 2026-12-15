@@ -15,6 +15,8 @@ import Typography from '@mui/material/Typography';
 import AddIcon from '@mui/icons-material/Add';
 import Container from '@mui/material/Container';
 import TopBar from '@/design-system/navigation/TopBar/TopBar';
+import AccountsCard from '@/features/user-dashboard/bank-accounts/BankAccountsCard';
+import { useAuthSession } from '@/util/auth';
 
 /* -------------------------------------------------------------------------- */
 /* Mock data (to be replaced by the mock API later)                           */
@@ -143,47 +145,7 @@ export default function CustomerDashboard() {
             alignItems: 'start',
           }}
         >
-          {/* Accounts table */}
-          <Paper variant="outlined" sx={{ p: 3, minHeight: 440 }}>
-            <Typography variant="h5" component="h2" sx={{ fontWeight: 700 }}>
-              Accounts
-            </Typography>
-            <Typography variant="body2" color="text.secondary" sx={{ mb: 3 }}>
-              Balances by account and currency
-            </Typography>
-
-            <TableContainer>
-              <Table aria-label="Accounts">
-                <TableHead>
-                  <TableRow>
-                    <TableCell>Account</TableCell>
-                    <TableCell>Owner ID</TableCell>
-                    <TableCell>Currency</TableCell>
-                    <TableCell align="right">Balance</TableCell>
-                  </TableRow>
-                </TableHead>
-                <TableBody>
-                  {ACCOUNTS.map((account) => (
-                    <TableRow key={account.id}>
-                      <TableCell>{account.id}</TableCell>
-                      <TableCell>{account.ownerId}</TableCell>
-                      <TableCell>
-                        <Chip
-                          label={account.currency}
-                          size="small"
-                          color={CURRENCY_CHIP_COLOR[account.currency]}
-                          variant="outlined"
-                        />
-                      </TableCell>
-                      <TableCell align="right">
-                        {formatMoney(account.balance, account.currency)}
-                      </TableCell>
-                    </TableRow>
-                  ))}
-                </TableBody>
-              </Table>
-            </TableContainer>
-          </Paper>
+          <AccountsCard />
 
           {/* Transfer funds */}
           <Paper variant="outlined" component="section" sx={{ p: 3 }}>
