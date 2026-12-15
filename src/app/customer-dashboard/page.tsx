@@ -1,12 +1,11 @@
 import TopBar from '@/design-system/navigation/TopBar/TopBar';
 import AccountsCard from '@/features/user-dashboard/bank-accounts/BankAccountsCard';
+import TransfersCard from '@/features/user-dashboard/transactions/TransfersCard';
+import { USD_PER_UNIT } from '@/util/currency';
 import Box from '@mui/material/Box';
-import Button from '@mui/material/Button';
 import Container from '@mui/material/Container';
-import MenuItem from '@mui/material/MenuItem';
 import Paper from '@mui/material/Paper';
 import Stack from '@mui/material/Stack';
-import TextField from '@mui/material/TextField';
 import Typography from '@mui/material/Typography';
 
 /* -------------------------------------------------------------------------- */
@@ -28,39 +27,10 @@ const ACCOUNTS: Account[] = [
   { id: 1003, ownerId: 3091, currency: 'GBP', balance: 4180 },
 ];
 
-// Example rates: how many USD one unit of the currency is worth.
-const USD_PER_UNIT: Record<Currency, number> = {
-  USD: 1,
-  EUR: 1.087,
-  GBP: 1.27,
-};
-
-const CURRENCY_CHIP_COLOR: Record<
-  Currency,
-  'primary' | 'secondary' | 'success'
-> = {
-  USD: 'primary',
-  EUR: 'secondary',
-  GBP: 'success',
-};
-
-const TRANSFER_FORM = {
-  fromAccountId: 1001,
-  toAccountId: 1002,
-  amount: '250.00',
-  // Example rate shown in the design: 1 USD = 0.92 EUR
-  exampleRate: 0.92,
-};
-
 const TOTAL_BALANCE_USD = ACCOUNTS.reduce(
   (sum, account) => sum + account.balance * USD_PER_UNIT[account.currency],
   0,
 );
-
-const fromAccount = ACCOUNTS.find((a) => a.id === TRANSFER_FORM.fromAccountId)!;
-const toAccount = ACCOUNTS.find((a) => a.id === TRANSFER_FORM.toAccountId)!;
-const ESTIMATED_RECIPIENT_AMOUNT =
-  Number(TRANSFER_FORM.amount) * TRANSFER_FORM.exampleRate;
 
 const formatMoney = (value: number, currency: Currency) =>
   new Intl.NumberFormat('en-US', { style: 'currency', currency }).format(value);
@@ -130,75 +100,7 @@ export default function CustomerDashboard() {
         >
           <AccountsCard />
 
-          {/* Transfer funds */}
-          <Paper variant="outlined" component="section" sx={{ p: 3 }}>
-            <Typography variant="h5" component="h2" sx={{ fontWeight: 700 }}>
-              Transfer funds
-            </Typography>
-            <Typography variant="body2" color="text.secondary" sx={{ mb: 3 }}>
-              Move money between two accounts.
-            </Typography>
-
-            <Stack spacing={2}>
-              <TextField
-                select
-                label="From account"
-                defaultValue={TRANSFER_FORM.fromAccountId}
-                fullWidth
-              >
-                {ACCOUNTS.map((account) => (
-                  <MenuItem key={account.id} value={account.id}>
-                    {account.id} · {account.currency}
-                  </MenuItem>
-                ))}
-              </TextField>
-
-              <TextField
-                select
-                label="To account"
-                defaultValue={TRANSFER_FORM.toAccountId}
-                fullWidth
-              >
-                {ACCOUNTS.map((account) => (
-                  <MenuItem key={account.id} value={account.id}>
-                    {account.id} · {account.currency}
-                  </MenuItem>
-                ))}
-              </TextField>
-
-              <TextField
-                label={`Amount (${fromAccount.currency})`}
-                defaultValue={TRANSFER_FORM.amount}
-                fullWidth
-                slotProps={{ htmlInput: { inputMode: 'decimal' } }}
-              />
-
-              <Paper
-                variant="outlined"
-                sx={{ p: 2, bgcolor: 'grey.100', borderColor: 'transparent' }}
-              >
-                <Typography variant="body2" color="text.secondary">
-                  Estimated recipient gets
-                </Typography>
-                <Typography variant="h5" component="p" sx={{ fontWeight: 700 }}>
-                  {formatMoney(ESTIMATED_RECIPIENT_AMOUNT, toAccount.currency)}
-                </Typography>
-                <Typography variant="body2" color="text.secondary">
-                  1 {fromAccount.currency} = {TRANSFER_FORM.exampleRate}{' '}
-                  {toAccount.currency} · Example rate
-                </Typography>
-              </Paper>
-
-              <Button
-                variant="contained"
-                size="large"
-                fullWidth
-                sx={{ textTransform: 'none' }}
-              >
-                Review transfer
-              </Button>
-            </Stack>
-          </Paper>
+          <TransfersCard />
         </Box>
       </Box>
     </Container>

@@ -1,5 +1,9 @@
-import { BankAccount, Customer } from '@/lib/mock-db/types';
-import { getBankAccounts, getCustomers } from '@/util/api/crud';
+import { BankAccount, Customer, Transaction } from '@/lib/mock-db/types';
+import {
+  getBankAccounts,
+  getCustomers,
+  getTransactions,
+} from '@/util/api/crud';
 import { useAuthSession } from '@/util/auth';
 import { useEffect, useState } from 'react';
 
@@ -93,4 +97,82 @@ export function useGetCustomerBankAccounts() {
     isLoading,
     refetch,
   };
+}
+
+/**
+ * Transactions from or to any account of the current user, newest first.
+ * The accounts are returned as well, as transactions only hold account ids
+ */
+export function useGetCustomerTransactions() {
+  const [isLoading, setIsLoading] = useState(false);
+  const [transactionDataLoaded, setTransactionDataLoaded] = useState(false);
+  const [hasError, setHasError] = useState(false);
+  const [bankAccounts, setBankAccounts] = useState<BankAccount[]>([]);
+  const [transactions, setTransactions] = useState<Transaction[]>([]);
+  const { userId } = useAuthSession();
+
+  useEffect(() => {
+    // ensure that user session is available
+    if (!userId) {
+      return;
+    }
+
+    const loadTransactions = async () => {
+      setIsLoading(true);
+      setHasError(false);
+      try {
+        const accounts = await getBankAccounts(userId);
+        const result = await getTransactions(accounts.map(({ id }) => id));
+
+        setBankAccounts(accounts);
+        setTransactions(result);
+        setTransactionDataLoaded(true);
+      } catch {
+        setHasError(true);
+        setTransactionDataLoaded(false);
+      } finally {
+        setIsLoading(false);
+      }
+    };
+
+    if (!hasError && !isLoading && !transactionDataLoaded) {
+      loadTransactions();
+    }
+  }, [transactionDataLoaded, hasError, isLoading, userId]);
+
+  /** mark the current data as stale, so that the effect above loads it again */
+  const refetch = () => {
+    setHasError(false);
+    setTransactionDataLoaded(false);
+  };
+
+  return {
+    bankAccounts,
+    hasError,
+    isLoading,
+    refetch,
+    transactionDataLoaded,
+    transactions,
+  };
+}
+
+/*
+ * Each hook above holds its own copy of the data, so a component that changes
+ * account balances has to tell the others. A data fetching library would do
+ * this through cache invalidation.
+ */
+const balanceListeners = new Set<() => void>();
+
+/** to be called after an operation that changes the balance of any account */
+export function notifyBalancesChanged() {
+  balanceListeners.forEach((listener) => listener());
+}
+
+export function useOnBalancesChanged(listener: () => void) {
+  useEffect(() => {
+    balanceListeners.add(listener);
+    return () => {
+      balanceListeners.delete(listener);
+    };
+  }, [listener]);
 }

@@ -1,6 +1,12 @@
 'use client';
 
-import type { BankAccount, Customer, User } from '@/lib/mock-db/types';
+import type { TransferRequest } from '@/lib/mock-db/transfers';
+import type {
+  BankAccount,
+  Customer,
+  Transaction,
+  User,
+} from '@/lib/mock-db/types';
 import { type Currency } from '@/util/currency';
 
 /*
@@ -8,6 +14,15 @@ import { type Currency } from '@/util/currency';
  *
  * NOTE: In a real app, we use a robust library to handle request auth, batching, caching, state mgmt, etc.
  */
+
+export class ApiError extends Error {
+  constructor(
+    message: string,
+    readonly status: number,
+  ) {
+    super(message);
+  }
+}
 
 async function getJson<T>(resource: string): Promise<T> {
   const response = await fetch(`/api/${resource}`);
@@ -24,7 +39,10 @@ async function postJson<T>(resource: string, body: unknown): Promise<T> {
     body: JSON.stringify(body),
   });
   if (!response.ok) {
-    throw new Error(`POST /api/${resource} failed (${response.status})`);
+    throw new ApiError(
+      `POST /api/${resource} failed (${response.status})`,
+      response.status,
+    );
   }
   return response.json() as Promise<T>;
 }
@@ -51,6 +69,22 @@ export function getCustomers() {
 
 export function getBankAccounts(ownerId: string) {
   return getJson<BankAccount[]>(`accounts?ownerId=${ownerId}`);
+}
+
+/**
+ * List the transactions from or to any of the given accounts, newest first
+ */
+export async function getTransactions(accountIds: number[]) {
+  const results = await Promise.all(
+    accountIds.map((id) =>
+      getJson<Transaction[]>(`transactions?accountId=${id}`),
+    ),
+  );
+  // a transfer between two of the accounts is returned once for each of them
+  const uniqueById = new Map(results.flat().map((t) => [t.id, t]));
+  return [...uniqueById.values()].sort(
+    (a, b) => Date.parse(b.date) - Date.parse(a.date),
+  );
 }
 
 /**
@@ -89,4 +123,14 @@ export async function createBankAccount(values: {
     iban: randomIban(),
   });
   return { account };
+}
+
+/**
+ * Transfer money from an account of the user to another account, identified by
+ * its id or, for external accounts, its IBAN. The amount is in the currency of the origin account.
+ * Throws an ApiError with status 404 if the destination account doesn't exist
+ */
+export async function createTransfer(values: TransferRequest) {
+  const transaction = await postJson<Transaction>('transfers', values);
+  return { transaction };
 }

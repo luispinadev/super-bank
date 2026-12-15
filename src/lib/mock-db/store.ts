@@ -58,7 +58,16 @@ export function resetDb(): Promise<Db> {
 type Filters = Record<string, string>;
 
 export async function list(collection: Collection, filters: Filters = {}) {
-  const items: Entity[] = (await readDb())[collection];
+  const db = await readDb();
+  const items: Entity[] =
+    collection === 'transactions'
+      ? db.transactions.map((transaction) => ({
+          ...transaction,
+          destinationIban: db.accounts.find(
+            ({ id }) => id === transaction.destinationAccount,
+          )?.iban,
+        }))
+      : db[collection];
   const { accountId, ...rest } = filters;
   return items.filter((item) => {
     const record = item as unknown as Record<string, unknown>;
