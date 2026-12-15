@@ -80,10 +80,17 @@ export function useGetCustomerBankAccounts() {
     // here we could also have some retry logic in case of HasError
   }, [accountDataLoaded, hasError, isLoading, userId]);
 
+  /** mark the current data as stale, so that the effect above loads it again */
+  const refetch = () => {
+    setHasError(false);
+    setAccountDataLoaded(false);
+  };
+
   return {
     accountDataLoaded,
     bankAccounts,
     hasError,
     isLoading,
+    refetch,
   };
 }

@@ -1,3 +1,5 @@
+import { AuthSessionProvider } from '@/util/auth';
+import { STORAGE_KEYS } from '@/util/storage';
 import {
   render,
   screen,
@@ -16,6 +18,7 @@ jest.mock('next/navigation', () => ({
 // Fake fetch: resolves each POST with the body it received plus an id
 const fetchMock = jest.fn();
 beforeEach(() => {
+  localStorage.clear();
   fetchMock.mockImplementation(async (_url: string, init: RequestInit) => ({
     ok: true,
     status: 201,
@@ -30,7 +33,11 @@ beforeEach(() => {
 
 async function openDialog() {
   const user = userEvent.setup();
-  render(<CreateAccountCard />);
+  render(
+    <AuthSessionProvider>
+      <CreateAccountCard />
+    </AuthSessionProvider>,
+  );
   await user.click(screen.getByRole('button', { name: /create account/i }));
   const dialog = screen.getByRole('dialog', { name: /create account/i });
   return { user, dialog };
@@ -43,8 +50,6 @@ async function fillValidForm(
   const inDialog = within(dialog);
   await user.type(inDialog.getByLabelText(/first name/i), 'Grace');
   await user.type(inDialog.getByLabelText(/last name/i), 'Hopper');
-  await user.type(inDialog.getByLabelText(/account name/i), 'Savings');
-  await user.type(inDialog.getByLabelText(/initial balance/i), '250');
 }
 
 const postedBody = (callIndex: number) =>
@@ -57,23 +62,13 @@ const postedBody = (callIndex: number) =>
 describe('CreateAccountCard (account creation flow)', () => {
   // NOTE: for presence of visual elements, I would if possible go for visual snapshots
   // because it's easier to maintain (quick look at visual diff + no tech expertise needed)
-  it('opens a dialog with the form grouped in labelled sections', async () => {
+  it('opens a dialog with the customer data form', async () => {
     const { dialog } = await openDialog();
     const inDialog = within(dialog);
 
     const customer = inDialog.getByRole('group', { name: /customer data/i });
     expect(within(customer).getByLabelText(/first name/i)).toBeRequired();
     expect(within(customer).getByLabelText(/last name/i)).toBeRequired();
-
-    const account = inDialog.getByRole('group', { name: /bank account/i });
-    expect(within(account).getByLabelText(/account name/i)).toBeRequired();
-    expect(within(account).getByLabelText(/initial balance/i)).toHaveAttribute(
-      'type',
-      'number',
-    );
-    expect(
-      within(account).getByRole('combobox', { name: /currency/i }),
-    ).toHaveTextContent('Euro (EUR)');
   });
 
   it('validates on change and links the message to the input', async () => {
@@ -88,16 +83,6 @@ describe('CreateAccountCard (account creation flow)', () => {
     expect(firstName).toHaveAccessibleDescription('First name is required');
   });
 
-  it('rejects an initial balance below 1', async () => {
-    const { user, dialog } = await openDialog();
-    const balance = within(dialog).getByLabelText(/initial balance/i);
-
-    await user.type(balance, '0');
-    expect(balance).toHaveAccessibleDescription(
-      'Initial balance must be at least 1',
-    );
-  });
-
   it('shows every error and calls no API when submitting an empty form', async () => {
     const { user, dialog } = await openDialog();
 
@@ -107,52 +92,27 @@ describe('CreateAccountCard (account creation flow)', () => {
 
     expect(within(dialog).getByText('First name is required')).toBeVisible();
     expect(within(dialog).getByText('Last name is required')).toBeVisible();
-    expect(within(dialog).getByText('Account name is required')).toBeVisible();
-    expect(
-      within(dialog).getByText('Initial balance is required'),
-    ).toBeVisible();
     expect(fetchMock).not.toHaveBeenCalled();
   });
 
-  it('creates user, customer and account, then shows the success view', async () => {
+  it('creates user and customer, then shows the success view', async () => {
     const { user, dialog } = await openDialog();
     await fillValidForm(user, dialog);
-
-    // pick a currency with the keyboard only: Tab from the balance input,
-    // open the list, move to the next option and select it
-    await user.tab();
-    expect(
-      within(dialog).getByRole('combobox', { name: /currency/i }),
-    ).toHaveFocus();
-    await user.keyboard('{Enter}{ArrowDown}{Enter}');
-    expect(
-      within(dialog).getByRole('combobox', { name: /currency/i }),
-    ).toHaveTextContent('British pound (GBP)');
 
     await user.click(
       within(dialog).getByRole('button', { name: /create account/i }),
     );
 
-    expect(
-      await screen.findByText(/user and bank account were created/i),
-    ).toBeVisible();
+    expect(await screen.findByText(/created successfully/i)).toBeVisible();
 
     expect(fetchMock.mock.calls.map(([url]) => url)).toEqual([
       '/api/users',
       '/api/customers',
-      '/api/accounts',
     ]);
     expect(postedBody(1)).toEqual({
       userId: 42,
       firstName: 'Grace',
       lastName: 'Hopper',
-    });
-    expect(postedBody(2)).toMatchObject({
-      ownerId: 42,
-      name: 'Savings',
-      balance: 250,
-      currency: 'GBP',
-      iban: expect.stringMatching(/^DK\d{16}$/),
     });
   });
 
@@ -177,15 +137,18 @@ describe('CreateAccountCard (account creation flow)', () => {
       await opened.user.click(
         within(opened.dialog).getByRole('button', { name: /create account/i }),
       );
-      await screen.findByText(/user and bank account were created/i);
+      await screen.findByText(/created successfully/i);
       return opened;
     }
 
-    it('"Go to your new account" navigates to the dashboard', async () => {
+    it('"Go to your new account" logs in as the new user and navigates to the dashboard', async () => {
+      // someone else is logged in: the new user must replace them
+      localStorage.setItem(STORAGE_KEYS.USER_ID, '7');
       const { user } = await createAccount();
       await user.click(
         screen.getByRole('button', { name: /go to your new account/i }),
       );
+      expect(localStorage.getItem(STORAGE_KEYS.USER_ID)).toBe('42');
       expect(push).toHaveBeenCalledWith('/customer-dashboard');
     });
 

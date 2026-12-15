@@ -54,14 +54,11 @@ export function getBankAccounts(ownerId: string) {
 }
 
 /**
- * Create a user account with an initial bank account (just for convenience of tester)
+ * Create a user account
  */
-export async function createUserWithAccount(values: {
+export async function createUser(values: {
   firstName: string;
   lastName: string;
-  accountName: string;
-  initialBalance: number;
-  currency: Currency;
 }) {
   const user = await postJson<User>('users', {
     creationDate: new Date().toISOString(),
@@ -71,12 +68,25 @@ export async function createUserWithAccount(values: {
     firstName: values.firstName,
     lastName: values.lastName,
   });
+
+  return { user, customer };
+}
+
+/**
+ * Create a bank account
+ */
+export async function createBankAccount(values: {
+  userId: number;
+  accountName: string;
+  initialBalance: number;
+  currency: Currency;
+}) {
   const account = await postJson<BankAccount>('accounts', {
-    ownerId: user.id,
+    ownerId: values.userId,
     name: values.accountName,
     balance: values.initialBalance,
     currency: values.currency,
     iban: randomIban(),
   });
-  return { user, customer, account };
+  return { account };
 }

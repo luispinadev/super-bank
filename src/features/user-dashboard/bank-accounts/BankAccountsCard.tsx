@@ -1,26 +1,40 @@
 'use client';
 
+import { Loading } from '@/design-system/feedback/Loading';
 import BankAccountsTable from '@/features/user-dashboard/bank-accounts/BankAccountsTable';
 import { useGetCustomerBankAccounts } from '@/util/api/hooks';
-import CircularProgress from '@mui/material/CircularProgress';
+import Box from '@mui/material/Box';
+import Container from '@mui/material/Container';
 import Paper from '@mui/material/Paper';
 import Typography from '@mui/material/Typography';
+import CreateBankAccountDialog from './CreateBankAccountDialog';
 
 export default function BankAccountsCard() {
-  const { isLoading, accountDataLoaded, bankAccounts, hasError } =
+  const { isLoading, accountDataLoaded, bankAccounts, hasError, refetch } =
     useGetCustomerBankAccounts();
 
   return (
     <Paper variant="outlined" sx={{ p: 3, minHeight: 440 }}>
-      <Typography variant="h5" component="h2" sx={{ fontWeight: 700 }}>
-        Accounts
-      </Typography>
-      <Typography variant="body2" color="text.secondary" sx={{ mb: 3 }}>
-        Balances by account and currency
-      </Typography>
-
+      <Box
+        sx={{
+          display: 'flex',
+          justifyContent: 'space-between', // Pushes sibling left and button right
+          alignItems: 'center',
+          gap: 2, // Prevents elements from touching on smaller screens
+        }}
+      >
+        <Container>
+          <Typography variant="h5" component="h2" sx={{ fontWeight: 700 }}>
+            Accounts
+          </Typography>
+          <Typography variant="body2" color="text.secondary" sx={{ mb: 3 }}>
+            Balances by account and currency
+          </Typography>
+        </Container>
+        <CreateBankAccountDialog onSuccess={refetch} />
+      </Box>
       {isLoading ? (
-        <CircularProgress aria-label="Loading…" />
+        <Loading />
       ) : accountDataLoaded && bankAccounts.length === 0 ? (
         <Typography>No bank accounts</Typography>
       ) : hasError ? (

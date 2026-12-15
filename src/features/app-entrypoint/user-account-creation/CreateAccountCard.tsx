@@ -1,6 +1,7 @@
 'use client';
 
 import OptionCard from '@/features/app-entrypoint/OptionCard';
+import { useLogin } from '@/util/auth';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 
@@ -18,20 +19,22 @@ import CreateAccountSuccess from './CreateAccountSuccess';
 
 export default function CreateAccountCard() {
   const router = useRouter();
+  const login = useLogin();
   const [dialogVisible, setDialogVisible] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [isCreated, setIsCreated] = useState(false);
+  const [createdUserId, setCreatedUserId] = useState<number>();
   const [hasError, setHasError] = useState(false);
+  const isCreated = createdUserId !== undefined;
 
   const createAccountForm = useCreateAccountFormState({
-    setIsCreated,
+    onCreated: setCreatedUserId,
     setIsSubmitting,
     setHasError,
   });
 
   const resetDialog = () => {
     createAccountForm.reset();
-    setIsCreated(false);
+    setCreatedUserId(undefined);
     setHasError(false);
   };
 
@@ -43,6 +46,12 @@ export default function CreateAccountCard() {
     if (isSubmitting) return;
     setDialogVisible(false);
     resetDialog();
+  };
+
+  const handleGoToAccount = () => {
+    if (createdUserId === undefined) return;
+    login(String(createdUserId));
+    router.push('/customer-dashboard');
   };
 
   return (
@@ -58,7 +67,7 @@ export default function CreateAccountCard() {
         </DialogTitle>
         {isCreated ? (
           <CreateAccountSuccess
-            onGoToAccount={() => router.push('/customer-dashboard')}
+            onGoToAccount={handleGoToAccount}
             onCreateAnother={resetDialog}
             onGoHome={handleClose}
           />

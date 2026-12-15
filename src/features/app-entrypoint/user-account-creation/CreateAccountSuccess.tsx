@@ -18,7 +18,7 @@ export default function CreateAccountSuccess({
     <>
       <DialogContent>
         <DialogContentText role="status">
-          Your user and bank account were created successfully.
+          Your user account was created successfully.
         </DialogContentText>
       </DialogContent>
       <DialogActions>

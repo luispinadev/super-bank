@@ -1,0 +1,149 @@
+import type { BankAccount } from '@/lib/mock-db/types';
+import { AuthSessionProvider } from '@/util/auth';
+import { STORAGE_KEYS } from '@/util/storage';
+import {
+  render,
+  screen,
+  waitForElementToBeRemoved,
+  within,
+} from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import BankAccountsCard from './BankAccountsCard';
+
+// Next's router is not available outside the app
+jest.mock('next/navigation', () => ({
+  useRouter: () => ({ push: jest.fn() }),
+}));
+
+// Fake API: POST adds an account to the list that GET returns
+let accounts: BankAccount[];
+let postFails: boolean;
+const fetchMock = jest.fn();
+
+beforeEach(() => {
+  localStorage.clear();
+  localStorage.setItem(STORAGE_KEYS.USER_ID, '12');
+  accounts = [];
+  postFails = false;
+  fetchMock.mockReset();
+  fetchMock.mockImplementation(async (_url: string, init?: RequestInit) => {
+    if (init?.method !== 'POST') {
+      return { ok: true, status: 200, json: async () => [...accounts] };
+    }
+    if (postFails) return { ok: false, status: 500 };
+    const account = { id: 77, ...JSON.parse(String(init.body)) };
+    accounts.push(account);
+    return { ok: true, status: 201, json: async () => account };
+  });
+  global.fetch = fetchMock;
+});
+
+const postCalls = () =>
+  fetchMock.mock.calls.filter(([, init]) => init?.method === 'POST');
+
+// Rendered through the card, to cover the refresh of the list as well
+async function openDialog() {
+  const user = userEvent.setup();
+  render(
+    <AuthSessionProvider>
+      <BankAccountsCard />
+    </AuthSessionProvider>,
+  );
+  await screen.findByText('No bank accounts');
+  await user.click(screen.getByRole('button', { name: /create account/i }));
+  const dialog = within(
+    screen.getByRole('dialog', { name: /create bank account/i }),
+  );
+  const submit = () =>
+    user.click(dialog.getByRole('button', { name: /create account/i }));
+  const fillValidForm = async () => {
+    await user.type(dialog.getByLabelText(/account name/i), 'Savings');
+    await user.type(dialog.getByLabelText(/initial balance/i), '250');
+  };
+  return { user, dialog, submit, fillValidForm };
+}
+
+describe('CreateBankAccountDialog', () => {
+  it('creates the account for the current user, closes and refreshes the list', async () => {
+    const { user, dialog, submit, fillValidForm } = await openDialog();
+    await fillValidForm();
+
+    // pick a currency with the keyboard only: Tab from the balance input,
+    // open the list, move to the next option and select it
+    await user.tab();
+    const currency = dialog.getByRole('combobox', { name: /currency/i });
+    expect(currency).toHaveFocus();
+    expect(currency).toHaveTextContent('Euro (EUR)');
+    await user.keyboard('{Enter}{ArrowDown}{Enter}');
+    expect(currency).toHaveTextContent('British pound (GBP)');
+
+    await submit();
+
+    await waitForElementToBeRemoved(() => screen.queryByRole('dialog'));
+    expect(await screen.findByRole('cell', { name: '£250.00' })).toBeVisible();
+
+    expect(postCalls()).toHaveLength(1);
+    const [url, init] = postCalls()[0];
+    expect(url).toBe('/api/accounts');
+    expect(JSON.parse(init.body)).toMatchObject({
+      ownerId: 12,
+      name: 'Savings',
+      balance: 250,
+      currency: 'GBP',
+      iban: expect.stringMatching(/^DK\d{16}$/),
+    });
+  });
+
+  it('shows the errors and calls no API when submitting an empty form', async () => {
+    const { dialog, submit } = await openDialog();
+    await submit();
+
+    expect(dialog.getByText('Account name is required')).toBeVisible();
+    expect(dialog.getByText('Initial balance is required')).toBeVisible();
+    expect(postCalls()).toHaveLength(0);
+  });
+
+  it('rejects an initial balance below 1', async () => {
+    const { user, dialog } = await openDialog();
+    const balance = dialog.getByLabelText(/initial balance/i);
+
+    await user.type(balance, '0');
+    expect(balance).toHaveAccessibleDescription(
+      'Initial balance must be at least 1',
+    );
+  });
+
+  it('stays open with an error alert and the values when the API fails', async () => {
+    postFails = true;
+    const { dialog, submit, fillValidForm } = await openDialog();
+    await fillValidForm();
+    await submit();
+
+    expect(await dialog.findByRole('alert')).toHaveTextContent(
+      'Error creating bank account',
+    );
+    expect(dialog.getByLabelText(/account name/i)).toHaveValue('Savings');
+  });
+
+  it('opens empty again after being cancelled', async () => {
+    const { user, dialog, fillValidForm } = await openDialog();
+    await fillValidForm();
+    await user.click(dialog.getByRole('button', { name: /cancel/i }));
+    await waitForElementToBeRemoved(() => screen.queryByRole('dialog'));
+
+    await user.click(screen.getByRole('button', { name: /create account/i }));
+    expect(screen.getByLabelText(/account name/i)).toHaveValue('');
+  });
+
+  it('cannot be opened without a logged in user', () => {
+    localStorage.clear();
+    render(
+      <AuthSessionProvider>
+        <BankAccountsCard />
+      </AuthSessionProvider>,
+    );
+    expect(
+      screen.getByRole('button', { name: /create account/i }),
+    ).toBeDisabled();
+  });
+});
