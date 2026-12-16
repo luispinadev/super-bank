@@ -15,6 +15,9 @@ Here are a few decisions that I have made in terms of requirements and scope.
 - no internationalization/translation concerns: copy text is inline
 - desktop first app, responsive
 - no analytics or logging
+- we are using a static currency conversion table for simplicity. Real world, currency conversion rates are dynamic: we would need to fetch conversion rates real time and to log the applied currency rates for each inter-currency fund transfer
+- money values will have at most 2 decimals. Real world we would probably need to dig into the rouding math as we have some currency conversion calculations,and validation rules that would probaly not hold up in reality, and check wether the data types used to store the data are suited to all cases (more of a BE concern but worth mentioning IMO)
+- we are not applying upper limits to funds transfer. Real world, there would be regulatory concerns and business rules depending on value.
 - fund transfers can be done between customer's own accounts, or towards external IBANs (but the external IBANs must exist in the database tied to another customer account). This allows to simulate error situation where IBAN doe snot work.
 - no "address book": would have been nice to improve UX to be able to easily select previously used external fund destinations, but no time
 

@@ -20,7 +20,8 @@ const createAccountSchema = z.object({
   accountName: z.string().trim().min(1, 'Account name is required'),
   initialBalance: z
     .number({ error: 'Initial balance is required' })
-    .min(1, 'Initial balance must be at least 1'),
+    .min(1, 'Initial balance must be at least 1')
+    .multipleOf(0.01, 'Initial balance can have at most 2 decimals'),
   currency: z.enum(['EUR', 'GBP', 'USD']),
 });
 
@@ -145,6 +146,12 @@ export default function CreateBankAccountForm({
               );
             }}
           </form.Field>
+
+          {/* TODO:
+              this field in particular should be made reusable and be enhanced
+              with a masking behaviour to only allow valid input rather than having
+              a validation rule for decimals
+          */}
           <form.Field name="currency">
             {(field) => (
               <TextField

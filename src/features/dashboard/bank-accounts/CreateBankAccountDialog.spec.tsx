@@ -114,14 +114,15 @@ describe('CreateBankAccountDialog', () => {
     expect(postCalls()).toHaveLength(0);
   });
 
-  it('rejects an initial balance below 1', async () => {
+  it.each([
+    ['0', 'Initial balance must be at least 1'],
+    ['10.999', 'Initial balance can have at most 2 decimals'],
+  ])('rejects an initial balance of %s', async (value, message) => {
     const { user, dialog } = await openDialog();
     const balance = dialog.getByLabelText(/initial balance/i);
 
-    await user.type(balance, '0');
-    expect(balance).toHaveAccessibleDescription(
-      'Initial balance must be at least 1',
-    );
+    await user.type(balance, value);
+    expect(balance).toHaveAccessibleDescription(message);
   });
 
   it('stays open with an error alert and the values when the API fails', async () => {
