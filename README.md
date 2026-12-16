@@ -1,58 +1,61 @@
-## SUper Bank demo app
+# Super Bank demo app
+
+A bank account management app: create accounts, transfer funds between them (also across currencies), and view the transfer history. It is built with Next.js, React and TypeScript, and includes a mock REST API that runs along with the frontend.
 
 Dear Reviewer, please make sure to consult the co-located [Review Notes document](./REVIEW_NOTES.md).
 
-Given that this is an oflfine exercise, I wrote down some hopefully relevant contextual information to support your review (requirements refinement, technical decisions etc.) that would normally be established in other stages or a project's development prior to a code review.
+Given that this is an offline exercise, I wrote down some hopefully relevant contextual information to support your review (requirements refinement, technical decisions etc.) that would normally be established in other stages of a project's development prior to a code review.
 
-The rest of this file contains the boilerplate README note frmo the Next.js project generator.
+## Getting started
 
---------------------
-Generated project README
---------------------
+You need:
 
-
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
-
-## Getting Started
-
-First, run the development server:
+- **Node.js 24.15 or newer**
+- **pnpm 12** (the exact version is in `package.json`). Please don't use `npm install`: it fails with a dependency conflict, as the overrides that solve it are in `pnpm-workspace.yaml`.
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+pnpm install
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+```bash
+pnpm dev
+```
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+Then open [http://localhost:3000](http://localhost:3000), and either log in as one of the existing users or create a new one. There are no passwords.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+### Things to try
 
-## Learn More
+- Log in as **Ada Lovelace**, who starts with two accounts (EUR and USD) and some past transfers.
+- Transfer to an external account, using the IBAN of Alan Turing's GBP account: `GB29NWBK60161331926819`.
+- Use any other IBAN of 15 to 34 characters to see a transfer fail.
 
-To learn more about Next.js, take a look at the following resources:
+### Mock data
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+The data is stored in `.mock-db/db.json`, which is created from `src/mock-db/seed.json` on first use. To go back to the initial data, run this while the app is running, then reload the page:
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+```bash
+curl -X POST http://localhost:3000/api/reset
+```
 
-## Deploy on Vercel
+### Other commands
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
-
+| Command             | What it does                                                     |
+| ------------------- | ---------------------------------------------------------------- |
+| `pnpm build`        | Production build                                                 |
+| `pnpm start`        | Serves the production build                                      |
+| `pnpm test`         | Component and unit tests                                         |
+| `pnpm test:e2e`     | E2E tests, see below. Makes a production build first             |
+| `pnpm lint`         | ESLint                                                           |
+| `pnpm format:check` | Checks the formatting with Prettier                              |
 
 ## E2E Tests (Playwright)
 
 The E2E tests cover the customer dashboard. They build and start the app on their own,
-so there is no need to have it running:
+so there is no need to have it running. Install the browsers once:
+
+```bash
+pnpm exec playwright install
+```
 
 ```bash
 pnpm test:e2e
@@ -64,7 +67,7 @@ the tests, and how to add new ones.
 ## Component Tests (Jest + React Testing Library)
 
 Component tests live next to the component they test, named `<Component>.spec.tsx`
-(e.g. `src/features/account-creation/CreateAccountCard.spec.tsx`). Run them with:
+(e.g. `src/features/app-entrypoint/user-account-creation/CreateAccountCard.spec.tsx`). Run them with:
 
 ```bash
 pnpm test

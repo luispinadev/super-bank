@@ -37,7 +37,6 @@ a trace, with a snapshot of the page at each step.
 - Each run makes a new build, so it always tests the current code. In interactive mode the
   build is only made at the start: restart it after changing the app (changes to the tests
   are picked up).
-- The build downloads the Roboto font, so it can need an internet connection.
 - If port 3100 is taken, the run stops with an error instead of testing whatever runs there.
 
 ## What is covered

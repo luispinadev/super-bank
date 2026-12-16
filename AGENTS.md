@@ -18,4 +18,8 @@ Upgrade reminders emitted by this project's installed Next.js CLI during `next d
 
 ## LLM usage log
 
-Every time an LLM/agent generates or changes code in this project, append a short entry (date, tool, and one or two sentences on what it was used for) to `LLM_USAGE_NOTES.md` at the repository root.
+Every time an LLM/agent generates or changes code in this project, append a short entry (date, tool, and one or two sentences on what it was used for) to `LLM_USAGE_LOG.md` at the repository root.
+
+## Keep the README up to date
+
+Whenever a change affects information that is relevant to set up or run the project (required tools and versions, dependencies that need extra steps, `package.json` scripts, ports, environment variables, mock data), update `README.md` in the same change. Also update `e2e/README.md` if it concerns the E2E tests.
