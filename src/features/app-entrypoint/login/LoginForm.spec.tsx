@@ -1,6 +1,6 @@
-import { render, screen, within } from '@testing-library/react';
+import { screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { AuthSessionProvider } from '@/util/auth';
+import { renderWithSession } from '@/test-util/renderWithSession';
 import { STORAGE_KEYS } from '@/util/storage';
 import LoginForm from './LoginForm';
 
@@ -12,7 +12,6 @@ jest.mock('next/navigation', () => ({
 
 const fetchMock = jest.fn();
 beforeEach(() => {
-  localStorage.clear();
   // ids differ on purpose: the session must store userId, not the customer id
   fetchMock.mockResolvedValue({
     ok: true,
@@ -26,11 +25,7 @@ beforeEach(() => {
 
 async function openDialog() {
   const user = userEvent.setup();
-  render(
-    <AuthSessionProvider>
-      <LoginForm />
-    </AuthSessionProvider>,
-  );
+  renderWithSession(<LoginForm />, { loggedIn: false });
   await user.click(screen.getByRole('button', { name: /login/i }));
   const dialog = screen.getByRole('dialog', { name: /select user account/i });
   return { user, dialog: within(dialog) };

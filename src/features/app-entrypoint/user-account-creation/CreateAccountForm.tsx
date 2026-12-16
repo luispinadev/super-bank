@@ -3,7 +3,7 @@
 import { useForm } from '@tanstack/react-form';
 import { z } from 'zod';
 
-import { createUser } from '@/util/api/crud';
+import { useCreateUser } from '@/util/api/hooks';
 import FormControl from '@mui/material/FormControl';
 import FormLabel from '@mui/material/FormLabel';
 import TextField from '@mui/material/TextField';
@@ -38,6 +38,7 @@ export const useCreateAccountFormState = ({
   onCreated: (userId: number) => void;
   setHasError: (v: boolean) => void;
 }) => {
+  const { mutateAsync: createUser } = useCreateUser();
   const form = useForm({
     defaultValues,
     validators: { onChange: createAccountSchema },

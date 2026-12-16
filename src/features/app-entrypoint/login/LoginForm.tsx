@@ -22,14 +22,17 @@ export default function LoginForm() {
   const [dialogVisible, setDialogVisible] = useState(false);
   const [selectedUserId, setSelectedUserId] = useState('');
 
-  const { customers, isLoading, hasError, lazyGetCustomers } =
-    useGetCustomers();
+  // loaded on every open, so that newly created users are listed
+  const {
+    data: customers = [],
+    isError,
+    isLoading,
+    isSuccess,
+  } = useGetCustomers({ enabled: dialogVisible });
 
   const handleClickOpen = () => {
     setSelectedUserId('');
     setDialogVisible(true);
-    // fetched on every open, so that newly created users are listed
-    lazyGetCustomers();
   };
 
   const handleClose = () => {
@@ -41,7 +44,7 @@ export default function LoginForm() {
     router.push('/customer-dashboard');
   };
 
-  const isEmpty = !isLoading && !hasError && customers.length === 0;
+  const isEmpty = isSuccess && customers.length === 0;
 
   return (
     <>
@@ -58,7 +61,7 @@ export default function LoginForm() {
           <DialogContentText>
             Choose the user you want to log in as
           </DialogContentText>
-          {hasError ? (
+          {isError ? (
             <Alert severity="error" sx={{ mt: 2 }}>
               Error loading users
             </Alert>

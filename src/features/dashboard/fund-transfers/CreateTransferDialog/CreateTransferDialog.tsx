@@ -1,10 +1,7 @@
 'use client';
 
 import Button from '@/design-system/input/Button';
-import {
-  notifyBalancesChanged,
-  useGetCustomerBankAccounts,
-} from '@/util/api/hooks';
+import { useGetCustomerBankAccounts } from '@/util/api/hooks';
 import { useAuthSession } from '@/util/auth';
 import AddIcon from '@mui/icons-material/Add';
 import Alert from '@mui/material/Alert';
@@ -15,18 +12,12 @@ import { useState } from 'react';
 import SelectAccountStep from './SelectAccountStep';
 import TransferDetailsStep from './TransferDetailsStep';
 
-interface CreateTransferDialogProps {
-  onSuccess: () => void;
-}
-
-export default function CreateTransferDialog({
-  onSuccess,
-}: CreateTransferDialogProps) {
+export default function CreateTransferDialog() {
   const { userId } = useAuthSession();
   const {
-    accountDataLoaded,
-    bankAccounts,
-    hasError: hasAccountsError,
+    data: bankAccounts = [],
+    isError: hasAccountsError,
+    isSuccess: accountsLoaded,
     refetch: refetchAccounts,
   } = useGetCustomerBankAccounts();
   const [dialogVisible, setDialogVisible] = useState(false);
@@ -42,8 +33,6 @@ export default function CreateTransferDialog({
   const handleCreated = () => {
     setDialogVisible(false);
     setSuccessVisible(true);
-    notifyBalancesChanged();
-    onSuccess();
   };
 
   const handleClickOpen = () => {
@@ -52,7 +41,7 @@ export default function CreateTransferDialog({
     setIsAccountConfirmed(false);
     setIsSubmitting(false);
     setSuccessVisible(false);
-    // accounts may have been created since the last load
+    // the cached accounts and balances may be outdated, e.g. after a transfer from someone else
     refetchAccounts();
     setDialogVisible(true);
   };
@@ -91,7 +80,7 @@ export default function CreateTransferDialog({
           />
         ) : (
           <SelectAccountStep
-            accountsLoaded={accountDataLoaded}
+            accountsLoaded={accountsLoaded}
             bankAccounts={bankAccounts}
             hasError={hasAccountsError}
             onCancel={handleClose}

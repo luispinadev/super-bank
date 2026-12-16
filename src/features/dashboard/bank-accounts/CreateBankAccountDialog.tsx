@@ -14,26 +14,15 @@ import CreateBankAccountForm, {
   useCreateBankAccountFormState,
 } from './CreateBankAccountForm';
 
-interface CreateBankAccountDialogProps {
-  onSuccess: () => void;
-}
-
-export default function CreateBankAccountDialog({
-  onSuccess,
-}: CreateBankAccountDialogProps) {
+export default function CreateBankAccountDialog() {
   const { userId } = useAuthSession();
   const [dialogVisible, setDialogVisible] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [hasError, setHasError] = useState(false);
 
-  const handleCreated = () => {
-    setDialogVisible(false);
-    onSuccess();
-  };
-
   const createBankAccountForm = useCreateBankAccountFormState({
     userId: Number(userId),
-    setIsCreated: handleCreated,
+    onCreated: () => setDialogVisible(false),
     setIsSubmitting,
     setHasError,
   });

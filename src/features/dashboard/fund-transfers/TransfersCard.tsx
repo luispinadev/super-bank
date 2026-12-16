@@ -13,14 +13,8 @@ import { useState } from 'react';
 const LATEST_COUNT = 5;
 
 export default function TransfersCard() {
-  const {
-    bankAccounts,
-    hasError,
-    isLoading,
-    refetch,
-    transactionDataLoaded,
-    transactions,
-  } = useGetCustomerTransactions();
+  const { bankAccounts, isError, isLoading, isSuccess, transactions } =
+    useGetCustomerTransactions();
 
   const [showAll, setShowAll] = useState(false);
   const handleToggleShowAll = () => {
@@ -50,15 +44,15 @@ export default function TransfersCard() {
             Latest transfers from and to your accounts
           </Typography>
         </Box>
-        <CreateTransactionDialog onSuccess={refetch} />
+        <CreateTransactionDialog />
       </Box>
       {isLoading ? (
         <Loading />
-      ) : hasError ? (
+      ) : isError ? (
         <Typography>Error loading data</Typography>
-      ) : transactionDataLoaded && transactions.length === 0 ? (
+      ) : isSuccess && transactions.length === 0 ? (
         <Typography>No fund transfers</Typography>
-      ) : transactionDataLoaded ? (
+      ) : isSuccess ? (
         <>
           <TransfersTable
             transactions={transactionTableRows}

@@ -1,7 +1,6 @@
-import { AuthSessionProvider } from '@/util/auth';
+import { renderWithSession } from '@/test-util/renderWithSession';
 import { STORAGE_KEYS } from '@/util/storage';
 import {
-  render,
   screen,
   waitForElementToBeRemoved,
   within,
@@ -18,7 +17,6 @@ jest.mock('next/navigation', () => ({
 // Fake fetch: resolves each POST with the body it received plus an id
 const fetchMock = jest.fn();
 beforeEach(() => {
-  localStorage.clear();
   fetchMock.mockImplementation(async (_url: string, init: RequestInit) => ({
     ok: true,
     status: 201,
@@ -33,11 +31,7 @@ beforeEach(() => {
 
 async function openDialog() {
   const user = userEvent.setup();
-  render(
-    <AuthSessionProvider>
-      <CreateAccountCard />
-    </AuthSessionProvider>,
-  );
+  renderWithSession(<CreateAccountCard />, { loggedIn: false });
   await user.click(screen.getByRole('button', { name: /create account/i }));
   const dialog = screen.getByRole('dialog', { name: /create account/i });
   return { user, dialog };

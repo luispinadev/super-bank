@@ -267,15 +267,22 @@ describe('CreateTransferDialog', () => {
     expect(await screen.findByRole('alert')).toHaveTextContent(
       'The transfer could not be completed.',
     );
+    // never sent again automatically, as the server may have processed it
+    expect(postCalls()).toHaveLength(1);
     await click(/cancel/i);
     await dialogClosed();
     expect(screen.queryByText('Transfer completed')).toBeNull();
   });
 
   it('refreshes the balances in the accounts card', async () => {
-    renderWithSession(<BankAccountsCard />);
+    renderWithSession(
+      <>
+        <BankAccountsCard />
+        <TransfersCard />
+      </>,
+    );
     expect(await screen.findByRole('cell', { name: '€500.00' })).toBeVisible();
-    await renderAndOpen();
+    await openDialog();
     await fillValidForm();
     accounts = [{ ...accounts[0], balance: 400 }, accounts[1]];
     await submit();

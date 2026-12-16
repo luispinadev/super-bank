@@ -4,7 +4,7 @@ import { CURRENCY_OPTIONS, type Currency } from '@/util/currency';
 import { useForm } from '@tanstack/react-form';
 import { z } from 'zod';
 
-import { createBankAccount } from '@/util/api/crud';
+import { useCreateBankAccount } from '@/util/api/hooks';
 import FormControl from '@mui/material/FormControl';
 import FormLabel from '@mui/material/FormLabel';
 import MenuItem from '@mui/material/MenuItem';
@@ -41,15 +41,16 @@ const defaultValues: CreateBankAccountValues = {
 
 export const useCreateBankAccountFormState = ({
   setIsSubmitting,
-  setIsCreated,
+  onCreated,
   setHasError,
   userId,
 }: {
   userId: number;
   setIsSubmitting: (v: boolean) => void;
-  setIsCreated: (v: boolean) => void;
+  onCreated: () => void;
   setHasError: (v: boolean) => void;
 }) => {
+  const { mutateAsync: createBankAccount } = useCreateBankAccount();
   const form = useForm({
     defaultValues,
     validators: { onChange: createAccountSchema },
@@ -61,7 +62,7 @@ export const useCreateBankAccountFormState = ({
           ...createAccountSchema.parse(value),
           userId,
         });
-        setIsCreated(true);
+        onCreated();
       } catch {
         // NOTE: real world, we would process error and display different messages (or even have different UI state) depending on the specific error
         setHasError(true);

@@ -7,7 +7,8 @@ import { type Currency } from '@/util/currency';
 /*
  * API UTILS
  *
- * NOTE: In a real app, we use a robust library to handle request auth, batching, caching, state mgmt, etc.
+ * Plain requests. Components use them through the hooks in `hooks.ts`, which
+ * take care of caching and request state
  */
 
 export class ApiError extends Error {

@@ -48,7 +48,7 @@ Here are a few decisions that I have made in terms of requirements and scope.
 
 ## Technical Stack
 
-Whenever I do this type of exercise, I try to pick a couple of tech tools that I am not very familiar with and would like to learn a bit, to get a bit more out of the experience. In this case, I picked Next.js, Material UI and Playwright, since these were mentioned as relevant techs.
+Whenever I do this type of exercise, I try to pick a couple of tech tools that I am not very familiar with and would like to learn a bit, to get a bit more out of the experience. In this case, I picked Next.js, Material UI and Playwright, since these were mentioned as relevant techs, and tanstack react query as I have used it briefly and find it interesting.
 
 The main techs of note are:
 
@@ -57,7 +57,7 @@ The main techs of note are:
 - Playwright: mostly E2E tests
 - React 19 (turned the new compiler on, which should make it no longer required to manually memoize functions and removes most typical component-level performance concerns!)
 - TanStack Form + zod: form state and validation
-- data fetching uses small custom hooks (`src/util/api/hooks.ts`). In a real app, I would use a data fetching library such as TanStack Query
+- TanStack Query: data fetching, shared cache and cache invalidation, behind small custom hooks (`src/util/api/hooks.ts`)
 
 One thing that I skipped for brevity was setting up Storybook, which is something I would normally want to have at least for the design system pure UI components (great for doing UI work in isolation, self-documenting, visual testing and integration with design software like Figma).
 I have also not set up any CI in the GitHub repo.

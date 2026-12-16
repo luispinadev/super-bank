@@ -1,7 +1,8 @@
 'use client';
 
 import type { BankAccount } from '@/mock-db/types';
-import { ApiError, createTransfer } from '@/util/api/crud';
+import { ApiError } from '@/util/api/crud';
+import { useCreateTransfer } from '@/util/api/hooks';
 import { useForm } from '@tanstack/react-form';
 import { z } from 'zod';
 
@@ -80,6 +81,7 @@ export default function useTransferFundsFormState({
   setIsSubmitting: (v: boolean) => void;
   setErrorMessage: (v: string | undefined) => void;
 }) {
+  const { mutateAsync: createTransfer } = useCreateTransfer();
   const form = useForm({
     defaultValues,
     validators: { onChange: createTransferFundsSchema(fromAccount.balance) },

@@ -1,11 +1,7 @@
 'use client';
 
 import { Loading } from '@/design-system/feedback/Loading';
-import {
-  notifyBalancesChanged,
-  useGetCustomerBankAccounts,
-  useOnBalancesChanged,
-} from '@/util/api/hooks';
+import { useGetCustomerBankAccounts } from '@/util/api/hooks';
 import Box from '@mui/material/Box';
 import Paper from '@mui/material/Paper';
 import Typography from '@mui/material/Typography';
@@ -13,9 +9,12 @@ import CreateBankAccountDialog from './CreateBankAccountDialog';
 import BankAccountsTable from '@/features/dashboard/bank-accounts/BankAccountsTable';
 
 export default function BankAccountsCard() {
-  const { isLoading, accountDataLoaded, bankAccounts, hasError, refetch } =
-    useGetCustomerBankAccounts();
-  useOnBalancesChanged(refetch);
+  const {
+    data: bankAccounts = [],
+    isError,
+    isLoading,
+    isSuccess,
+  } = useGetCustomerBankAccounts();
 
   return (
     <Paper variant="outlined" sx={{ p: 3, minHeight: 440 }}>
@@ -36,13 +35,13 @@ export default function BankAccountsCard() {
             Balances by account and currency
           </Typography>
         </Box>
-        <CreateBankAccountDialog onSuccess={notifyBalancesChanged} />
+        <CreateBankAccountDialog />
       </Box>
       {isLoading ? (
         <Loading />
-      ) : accountDataLoaded && bankAccounts.length === 0 ? (
+      ) : isSuccess && bankAccounts.length === 0 ? (
         <Typography>No bank accounts</Typography>
-      ) : hasError ? (
+      ) : isError ? (
         <Typography>Error fetching customer data</Typography>
       ) : (
         <BankAccountsTable bankAccounts={bankAccounts} />

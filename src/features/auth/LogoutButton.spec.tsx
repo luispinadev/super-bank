@@ -21,6 +21,15 @@ describe('LogoutButton', () => {
     expect(screen.queryByRole('button')).not.toBeInTheDocument();
   });
 
+  it('clears the cached data of the user', async () => {
+    const { queryClient } = renderWithSession(<LogoutButton />);
+    queryClient.setQueryData(['accounts', '12'], [{ balance: 500 }]);
+
+    await userEvent.click(screen.getByRole('button', { name: 'Log out' }));
+
+    expect(queryClient.getQueryCache().getAll()).toEqual([]);
+  });
+
   it('is not shown when nobody is logged in', () => {
     renderWithSession(<LogoutButton />, { loggedIn: false });
 

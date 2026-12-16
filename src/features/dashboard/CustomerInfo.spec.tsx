@@ -1,7 +1,8 @@
 import type { BankAccount } from '@/mock-db/types';
-import { notifyBalancesChanged } from '@/util/api/hooks';
 import { renderWithSession } from '@/test-util/renderWithSession';
-import { act, screen } from '@testing-library/react';
+import { screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import BankAccountsCard from './bank-accounts/BankAccountsCard';
 import CustomerInfo from './CustomerInfo';
 
 const account = (id: number, currency: string, balance: number) => ({
@@ -19,7 +20,12 @@ let accountsFail: boolean;
 beforeEach(() => {
   accounts = [];
   accountsFail = false;
-  global.fetch = jest.fn(async (url: string) => {
+  global.fetch = jest.fn(async (url: string, init?: RequestInit) => {
+    if (init?.method === 'POST') {
+      const created = { id: 1, ...JSON.parse(String(init.body)) };
+      accounts.push(created);
+      return { ok: true, status: 201, json: async () => created };
+    }
     if (url.startsWith('/api/customers')) {
       const customer = { id: 1, userId: 12, firstName: 'Ada', lastName: 'Doe' };
       return { ok: true, status: 200, json: async () => [customer] };
@@ -55,15 +61,29 @@ describe('CustomerInfo', () => {
     ).toBeVisible();
   });
 
-  it('updates when the balances change', async () => {
-    renderInfo();
+  it('shares the accounts with the accounts card, and updates when the balances change', async () => {
+    const user = userEvent.setup();
+    renderWithSession(
+      <>
+        <CustomerInfo />
+        <BankAccountsCard />
+      </>,
+    );
     expect(await screen.findByText('€0.00')).toBeVisible();
+    const accountRequests = jest
+      .mocked(global.fetch)
+      .mock.calls.filter(([url]) => String(url).startsWith('/api/accounts'));
+    expect(accountRequests).toHaveLength(1);
 
-    accounts = [account(1, 'EUR', 50)];
-    act(() => notifyBalancesChanged());
+    await user.click(screen.getByRole('button', { name: /create account/i }));
+    await user.type(screen.getByLabelText(/account name/i), 'Savings');
+    await user.type(screen.getByLabelText(/initial balance/i), '50');
+    // the rest of the page is hidden from queries by role while the dialog is open
+    await user.click(screen.getByRole('button', { name: /create account/i }));
 
-    expect(await screen.findByText('€50.00')).toBeVisible();
-    expect(screen.getByText('Across 1 account')).toBeVisible();
+    expect(await screen.findByText('Across 1 account')).toBeVisible();
+    // the total, and the balance in the table
+    expect(screen.getAllByText('€50.00')).toHaveLength(2);
   });
 
   it('shows an error rather than a zero balance when loading fails', async () => {

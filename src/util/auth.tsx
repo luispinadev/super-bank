@@ -1,6 +1,7 @@
 'use client';
 
 import { STORAGE_KEYS, useStoredString } from '@/util/storage';
+import { useQueryClient } from '@tanstack/react-query';
 import { useRouter } from 'next/navigation';
 import { createContext, useContext, type ReactNode } from 'react';
 
@@ -60,12 +61,14 @@ export function useLogin() {
  */
 export function useLogout() {
   const authSession = useAuthSession();
+  const queryClient = useQueryClient();
   const router = useRouter();
   return () => {
-    // NOTE: real world, we would also clear anything potentially containing private data here,
-    // like session cache / api data cache / analytics meta or any other thing possibly containing user data here
-
     authSession.setUserId('');
+    // the cached API data is private to the user
+    // NOTE: real world, we would also clear any other thing possibly containing user data here,
+    // like session cache / analytics meta
+    queryClient.clear();
     // NOTE: this is a naive implementation vulnerable to race condition given
     // the assumption that authSession would have fully updated before the navigation event.
     // in a real app, we would likely be listening to changes to auth state to manage this redirect

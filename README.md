@@ -84,7 +84,7 @@ pnpm test --watch
 - `moduleNameMapper` maps the `@/` import alias to `src/`.
 - `jest.setup.ts` adds the [jest-dom](https://github.com/testing-library/jest-dom) matchers (`toBeVisible`, `toHaveAccessibleDescription`, `toBeRequired`, ...).
 - `/e2e/` is excluded: those are Playwright tests (see above).
-- `src/test-util/renderWithSession.tsx` renders a component as a logged in user, for components that read the session.
+- `src/test-util/renderWithSession.tsx` renders a component as a logged in user, with its own TanStack Query cache, for components that read the session or use the API. Components that share data must be rendered in the same call.
 
 ### What to test here
 

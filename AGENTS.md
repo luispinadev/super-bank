@@ -48,7 +48,11 @@ Use pnpm only: `npm install` fails. Run these before calling a change done:
   or `util`.
 - UI code may only import **types** from `mock-db`. It gets data through `src/util/api`:
   requests go in `crud.ts`, hooks in `hooks.ts`. Never call `fetch` in a component.
-- After creating an account or changing a balance, call `notifyBalancesChanged()`.
+- `hooks.ts` uses TanStack Query. Components use its queries and mutations, and never call
+  the functions in `crud.ts` directly.
+- A mutation invalidates every query whose data it changes, in its `onSuccess` in `hooks.ts`.
+  Queries for user data have the `userId` in their key.
+- Never retry a mutation automatically: it could send money twice.
 - Styling: follow `src/design-system/README.md`. No raw colors outside `colors.ts`.
 
 ## Money
@@ -78,6 +82,8 @@ Use TanStack Form with a zod schema. Follow `TransferFundsForm.tsx` and
 
 - Component tests: `<Component>.spec.tsx`, next to the component. Cover each validation rule
   and error state here. Patterns are in `README.md`.
+- Render components with `renderWithSession`, which provides the session and an API cache. Components
+  that share data must be rendered together, in a single call.
 - E2E tests: `e2e/`, for complete user flows only. Read `e2e/README.md` first. Each test
   creates its own customer.
 - Find elements by role and label. Mock only `fetch` and `next/navigation`.

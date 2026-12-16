@@ -3,6 +3,7 @@ import { AppRouterCacheProvider } from '@mui/material-nextjs/v16-appRouter';
 import { ThemeProvider } from '@mui/material/styles';
 import { theme } from '@/design-system/theme';
 import CssBaseline from '@mui/material/CssBaseline';
+import { QueryProvider } from '@/util/api/QueryProvider';
 import { AuthSessionProvider } from '@/util/auth';
 // Used by Material UI. Served from the installed package, so nothing is downloaded at build time
 import '@fontsource/roboto/300.css';
@@ -44,12 +45,15 @@ export default function RootLayout({ children }: LayoutProps<'/'>) {
         ref: https://mui.com/material-ui/customization/css-layers/
         */}
         <AppRouterCacheProvider options={{ enableCssLayer: true }}>
-          <AuthSessionProvider>
-            <ThemeProvider theme={theme}>
-              <CssBaseline enableColorScheme />
-              {children}
-            </ThemeProvider>
-          </AuthSessionProvider>
+          {/* outside of the session, as logging out clears the API cache */}
+          <QueryProvider>
+            <AuthSessionProvider>
+              <ThemeProvider theme={theme}>
+                <CssBaseline enableColorScheme />
+                {children}
+              </ThemeProvider>
+            </AuthSessionProvider>
+          </QueryProvider>
         </AppRouterCacheProvider>
       </body>
     </html>
