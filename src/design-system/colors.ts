@@ -6,6 +6,11 @@ import type { PaletteOptions } from '@mui/material/styles';
  * Every `main` has at least 4.5:1 contrast against white (WCAG AA).
  */
 export const colors = {
+  // Page canvas: pale tint of the brand blue. Cards stay white on top.
+  background: {
+    default: '#F4F6FC',
+    paper: '#FFFFFF',
+  },
   // Brand blue, taken from the logo. Main actions and active states.
   primary: {
     light: '#4A72EE',
@@ -50,4 +55,4 @@ export const colors = {
   },
 } satisfies PaletteOptions;
 
-export type ColorTone = keyof typeof colors;
+export type ColorTone = Exclude<keyof typeof colors, 'background'>;

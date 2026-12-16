@@ -9,7 +9,7 @@
  */
 import { mkdir, readFile, rename, writeFile } from 'node:fs/promises';
 import path from 'node:path';
-import seed from '@/mock-db/seed.json';
+import seed from './seed.json';
 import type { Collection, Db, Entity, Id } from './types';
 
 const DB_PATH = path.resolve(

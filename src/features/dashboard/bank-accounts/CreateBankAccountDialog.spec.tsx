@@ -1,4 +1,4 @@
-import type { BankAccount } from '@/lib/mock-db/types';
+import type { BankAccount } from '@/mock-db/types';
 import { renderWithSession } from '@/test-util/renderWithSession';
 import {
   screen,

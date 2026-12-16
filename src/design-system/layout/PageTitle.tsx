@@ -1,7 +1,11 @@
 import Box from '@mui/material/Box';
 import Typography from '@mui/material/Typography';
 
-export default function TitleCard() {
+interface PageTitleProps {
+  title: string;
+  summary: string;
+}
+export default function PageTitle({ title, summary }: PageTitleProps) {
   return (
     <Box
       sx={{
@@ -11,10 +15,10 @@ export default function TitleCard() {
       }}
     >
       <Typography variant="h4" component="h1" sx={{ fontWeight: 700 }}>
-        Account management
+        {title}
       </Typography>
       <Typography variant="subtitle1" color="text.secondary">
-        View your accounts and move funds between them.
+        {summary}
       </Typography>
     </Box>
   );

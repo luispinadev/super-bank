@@ -1,6 +1,6 @@
 import type { NextRequest } from 'next/server';
-import { create, list } from '@/lib/mock-db/store';
-import { isCollection } from '@/lib/mock-db/types';
+import { create, list } from '@/mock-db/store';
+import { isCollection } from '@/mock-db/types';
 
 export const dynamic = 'force-dynamic';
 

@@ -1,7 +1,7 @@
 'use client';
 
-import CurrencyConversionWidget from '@/features/dashboard/bank-transfer-display/CurrencyConversionWidget';
-import type { BankAccount } from '@/lib/mock-db/types';
+import CurrencyConversionWidget from '@/features/dashboard/fund-transfers/CurrencyConversionWidget';
+import type { BankAccount } from '@/mock-db/types';
 import { ApiError, createTransfer } from '@/util/api/crud';
 import { formatMoney, getExampleRate, type Currency } from '@/util/currency';
 import MenuItem from '@mui/material/MenuItem';

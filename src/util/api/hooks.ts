@@ -1,4 +1,4 @@
-import { BankAccount, Customer, Transaction } from '@/lib/mock-db/types';
+import { BankAccount, Customer, Transaction } from '@/mock-db/types';
 import {
   getBankAccounts,
   getCustomers,

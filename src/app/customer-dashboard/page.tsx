@@ -1,23 +1,29 @@
+import { PageContainer } from '@/design-system/layout/PageContainer';
+import PageTitle from '@/design-system/layout/PageTitle';
 import TopBar from '@/design-system/navigation/TopBar/TopBar';
 import LogoutButton from '@/features/auth/LogoutButton';
 import AccountsCard from '@/features/dashboard/bank-accounts/BankAccountsCard';
-import CustomerInfo from '@/features/dashboard/bank-accounts/CustomerInfo';
-import TransfersCard from '@/features/dashboard/bank-transfer-display/TransfersCard';
-import TitleCard from '@/features/dashboard/TitleCard';
+import CustomerInfo from '@/features/dashboard/CustomerInfo';
+import TransfersCard from '@/features/dashboard/fund-transfers/TransfersCard';
 import Box from '@mui/material/Box';
-import Container from '@mui/material/Container';
 import Grid from '@mui/material/Grid';
 
+/**
+ * This is where the customer can manage their bank accounts and fund transfers
+ */
 export default function CustomerDashboard() {
   return (
-    <Container maxWidth="xl">
+    <PageContainer>
       <TopBar>
         <LogoutButton />
       </TopBar>
       <Box component="main" sx={{ flex: 1, minWidth: 0, p: 4 }}>
         <Grid container spacing={2}>
           <Grid size={{ xs: 12, md: 6 }}>
-            <TitleCard />
+            <PageTitle
+              title="Account management"
+              summary="View your accounts and move funds between them."
+            />
           </Grid>
           <Grid size={{ xs: 12, md: 6 }}>
             <CustomerInfo />
@@ -30,6 +36,6 @@ export default function CustomerDashboard() {
           </Grid>
         </Grid>
       </Box>
-    </Container>
+    </PageContainer>
   );
 }

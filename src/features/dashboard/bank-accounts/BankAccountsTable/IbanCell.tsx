@@ -1,6 +1,6 @@
 'use client';
 
-import { BankAccount } from '@/lib/mock-db/types';
+import { BankAccount } from '@/mock-db/types';
 import ContentCopyIcon from '@mui/icons-material/ContentCopy';
 import Alert from '@mui/material/Alert';
 import ButtonBase from '@mui/material/ButtonBase';

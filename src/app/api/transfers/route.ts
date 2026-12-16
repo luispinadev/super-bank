@@ -1,4 +1,4 @@
-import { createTransfer, TransferError } from '@/lib/mock-db/transfers';
+import { createTransfer, TransferError } from '@/mock-db/transfers';
 
 // POST /api/transfers - move money between two accounts and store the transaction
 // (POST /api/transactions only stores the record). Responds with 404 when the

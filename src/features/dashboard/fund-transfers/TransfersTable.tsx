@@ -1,6 +1,6 @@
 'use client';
 
-import type { BankAccount, Transaction } from '@/lib/mock-db/types';
+import type { BankAccount, Transaction } from '@/mock-db/types';
 import { Currency, formatMoney } from '@/util/currency';
 import Box from '@mui/material/Box';
 import Table from '@mui/material/Table';

@@ -1,7 +1,7 @@
 'use client';
 
 import IbanCell from './IbanCell';
-import { BankAccount } from '@/lib/mock-db/types';
+import { BankAccount } from '@/mock-db/types';
 import { Currency, formatMoney } from '@/util/currency';
 import AddIcon from '@mui/icons-material/Add';
 import InfoOutlinedIcon from '@mui/icons-material/InfoOutlined';
@@ -31,14 +31,14 @@ interface BankAccountsTableProps {
 export default function BankAccountsTable({
   bankAccounts,
 }: BankAccountsTableProps) {
-  // TODO: open the account details dialog
+  // TODO: Would open an account details page, displaying more data on the account and a filtered transactions list
   const handleShowDetails = (account: BankAccount) => {
     alert(`Account details: ${account.name}`);
   };
 
-  // TODO: open the new transaction dialog
+  // TODO: currently implemented only in the "Fund Transfers" card
   const handleNewTransaction = (account: BankAccount) => {
-    alert(`New transaction: ${account.name}`);
+    alert(`New fund transfer: ${account.name}`);
   };
 
   return (
@@ -81,11 +81,11 @@ export default function BankAccountsTable({
                     <InfoOutlinedIcon />
                   </IconButton>
                 </Tooltip>
-                <Tooltip title="New transaction">
+                <Tooltip title="New fund transfer">
                   <IconButton
                     size="small"
                     color="primary"
-                    aria-label={`New transaction from ${account.name}`}
+                    aria-label={`New fund transfer from ${account.name}`}
                     onClick={() => handleNewTransaction(account)}
                   >
                     <AddIcon />

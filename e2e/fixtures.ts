@@ -1,4 +1,4 @@
-import type { BankAccount, User } from '@/lib/mock-db/types';
+import type { BankAccount, User } from '@/mock-db/types';
 import { test as base, expect, type Page } from '@playwright/test';
 
 type AccountValues = Pick<BankAccount, 'name' | 'currency' | 'balance'>;

@@ -42,7 +42,7 @@ for (const { device, width, height, sideBySide } of VIEWPORTS) {
     const transfers = card('Fund Transfers');
     const seeAll = transfers.getByRole('button', { name: /see all/i });
     const rowControl = accountRow(page, 'Main account').getByRole('button', {
-      name: /new transaction/i,
+      name: /new fund transfer/i,
     });
     await expect(rowControl).toBeVisible();
     await expect(seeAll).toBeVisible();

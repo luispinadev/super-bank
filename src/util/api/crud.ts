@@ -1,12 +1,7 @@
 'use client';
 
-import type { TransferRequest } from '@/lib/mock-db/transfers';
-import type {
-  BankAccount,
-  Customer,
-  Transaction,
-  User,
-} from '@/lib/mock-db/types';
+import type { TransferRequest } from '@/mock-db/transfers';
+import type { BankAccount, Customer, Transaction, User } from '@/mock-db/types';
 import { type Currency } from '@/util/currency';
 
 /*

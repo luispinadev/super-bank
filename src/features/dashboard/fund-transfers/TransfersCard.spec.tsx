@@ -1,4 +1,4 @@
-import type { BankAccount, Transaction } from '@/lib/mock-db/types';
+import type { BankAccount, Transaction } from '@/mock-db/types';
 import { renderWithSession } from '@/test-util/renderWithSession';
 import { screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';

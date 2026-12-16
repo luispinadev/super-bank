@@ -1,4 +1,4 @@
-import { resetDb } from '@/lib/mock-db/store';
+import { resetDb } from '@/mock-db/store';
 
 export const dynamic = 'force-dynamic';
 
