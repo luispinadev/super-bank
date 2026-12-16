@@ -44,7 +44,15 @@ describe('CustomerInfo', () => {
 
     expect(await screen.findByText('€316.84')).toBeVisible();
     expect(screen.getByText('Across 3 accounts')).toBeVisible();
-    expect(await screen.findByText('Welcome Ada Doe')).toBeVisible();
+  });
+
+  it('shows the name and user ID of the customer', async () => {
+    renderInfo();
+
+    // the user ID (12), which owns the accounts, rather than the customer ID (1)
+    expect(
+      await screen.findByText(/^Welcome Ada Doe \(ID:\s*12\)$/),
+    ).toBeVisible();
   });
 
   it('updates when the balances change', async () => {

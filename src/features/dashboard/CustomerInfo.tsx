@@ -33,8 +33,11 @@ export default function CustomerInfo() {
       }}
     >
       {customerInfo && (
+        // given that all the accounts have the same Owner ID; I'm showing the ID
+        // here rather than next ot the individual accounts (the ID is in the requirements)
         <Typography variant="overline" sx={{ letterSpacing: 1, opacity: 0.85 }}>
-          Welcome {customerInfo.firstName} {customerInfo.lastName}
+          Welcome {customerInfo.firstName} {customerInfo.lastName} (ID:
+          {customerInfo.userId})
         </Typography>
       )}
       {hasError ? (
