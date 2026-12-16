@@ -36,66 +36,73 @@
   "transactions": [
     {
       "id": 1,
-      "originAccount": 1,
-      "destinationAccount": 2,
+      "originAccountIBAN": "DK5000400440116243",
+      "destinationAccountIBAN": "DK3200400440116244",
       "date": "2026-11-28T10:00:00.000Z",
       "amount": 500,
       "currency": "EUR",
-      "reference": "Holiday savings"
+      "reference": "Holiday savings",
+      "externalTransfer": false
     },
     {
       "id": 2,
-      "originAccount": 3,
-      "destinationAccount": 1,
+      "originAccountIBAN": "GB29NWBK60161331926819",
+      "destinationAccountIBAN": "DK5000400440116243",
       "date": "2026-12-01T16:45:00.000Z",
       "amount": 120,
       "currency": "GBP",
-      "reference": "Dinner"
+      "reference": "Dinner",
+      "externalTransfer": true
     },
     {
       "id": 3,
-      "originAccount": 2,
-      "destinationAccount": 3,
+      "originAccountIBAN": "DK3200400440116244",
+      "destinationAccountIBAN": "GB29NWBK60161331926819",
       "date": "2026-12-10T08:15:00.000Z",
       "amount": 75.5,
       "currency": "USD",
-      "reference": ""
+      "reference": "",
+      "externalTransfer": true
     },
     {
       "id": 4,
-      "originAccount": 1,
-      "destinationAccount": 2,
+      "originAccountIBAN": "DK5000400440116243",
+      "destinationAccountIBAN": "DK3200400440116244",
       "date": "2026-12-11T09:20:00.000Z",
       "amount": 250,
       "currency": "EUR",
-      "reference": "Flight tickets"
+      "reference": "Flight tickets",
+      "externalTransfer": false
     },
     {
       "id": 5,
-      "originAccount": 2,
-      "destinationAccount": 1,
+      "originAccountIBAN": "DK3200400440116244",
+      "destinationAccountIBAN": "DK5000400440116243",
       "date": "2026-12-12T13:40:00.000Z",
       "amount": 60,
       "currency": "USD",
-      "reference": "Refund"
+      "reference": "Refund",
+      "externalTransfer": false
     },
     {
       "id": 6,
-      "originAccount": 1,
-      "destinationAccount": 2,
+      "originAccountIBAN": "DK5000400440116243",
+      "destinationAccountIBAN": "DK3200400440116244",
       "date": "2026-12-13T18:05:00.000Z",
       "amount": 180.75,
       "currency": "EUR",
-      "reference": "Hotel"
+      "reference": "Hotel",
+      "externalTransfer": false
     },
     {
       "id": 7,
-      "originAccount": 2,
-      "destinationAccount": 1,
+      "originAccountIBAN": "DK3200400440116244",
+      "destinationAccountIBAN": "DK5000400440116243",
       "date": "2026-12-15T07:30:00.000Z",
       "amount": 35,
       "currency": "USD",
-      "reference": ""
+      "reference": "",
+      "externalTransfer": false
     }
   ]
 }

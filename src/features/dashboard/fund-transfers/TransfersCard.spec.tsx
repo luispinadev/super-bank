@@ -4,32 +4,42 @@ import { screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import TransfersCard from './TransfersCard';
 
+const ibanOf = (accountId: number) =>
+  `DK${String(accountId).padStart(16, '0')}`;
+
 const account = (
   id: number,
   name: string,
   currency: string,
   balance: number,
-): BankAccount => ({ id, ownerId: 12, name, currency, balance, iban: '' });
+): BankAccount => ({
+  id,
+  ownerId: 12,
+  name,
+  currency,
+  balance,
+  iban: ibanOf(id),
+});
 
 const transaction = (
   id: number,
-  originAccount: number,
-  destinationAccount: number,
+  originId: number,
+  destinationId: number,
   day: number,
 ): Transaction => ({
   id,
-  originAccount,
-  destinationAccount,
+  originAccountIBAN: ibanOf(originId),
+  destinationAccountIBAN: ibanOf(destinationId),
   date: `2026-12-${String(day).padStart(2, '0')}T12:00:00.000Z`,
   amount: id * 10,
   currency: 'EUR',
   reference: `Ref ${id}`,
-  destinationIban: `DK${String(destinationAccount).padStart(16, '0')}`,
+  externalTransfer: originId === 7 || destinationId === 7,
 });
 
 let transactions: Transaction[];
 let getFails: boolean;
-const EXTERNAL_IBAN = 'DK0000000000000007';
+const EXTERNAL_IBAN = ibanOf(7);
 
 beforeEach(() => {
   const accounts = [
@@ -42,11 +52,11 @@ beforeEach(() => {
     if (getFails) return { ok: false, status: 500 };
     const ok = (body: unknown) => ({ ok: true, json: async () => body });
     if (url === '/api/accounts?ownerId=12') return ok(accounts);
-    const accountId = Number(url.split('/api/transactions?accountId=')[1]);
+    const iban = url.split('/api/transactions?accountIBAN=')[1];
     return ok(
       transactions.filter(
         (t) =>
-          t.originAccount === accountId || t.destinationAccount === accountId,
+          t.originAccountIBAN === iban || t.destinationAccountIBAN === iban,
       ),
     );
   }) as jest.Mock;
@@ -78,7 +88,7 @@ describe('TransfersCard', () => {
 
     await screen.findByRole('table', { name: 'Latest transactions' });
     expect(rowTexts()).toEqual([
-      ['Dec 6', 'Account 7', 'Savings', 'Ref 3', '€30.00'],
+      ['Dec 6', EXTERNAL_IBAN, 'Savings', 'Ref 3', '€30.00'],
       ['Dec 5', 'Travel', 'Savings', 'Ref 5', '€50.00'],
       ['Dec 4', 'Savings', EXTERNAL_IBAN, 'Ref 4', '€40.00'],
       ['Dec 3', 'Savings', 'Travel', 'Ref 6', '€60.00'],

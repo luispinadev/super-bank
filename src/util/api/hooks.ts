@@ -161,7 +161,7 @@ export function useGetCustomerBankAccounts() {
 
 /**
  * Transactions from or to any account of the current user, newest first.
- * The accounts are returned as well, as transactions only hold account ids
+ * The accounts are returned as well, as transactions only hold account IBANs
  */
 export function useGetCustomerTransactions() {
   const [isLoading, setIsLoading] = useState(false);
@@ -182,7 +182,7 @@ export function useGetCustomerTransactions() {
       setHasError(false);
       try {
         const accounts = await getBankAccounts(userId);
-        const result = await getTransactions(accounts.map(({ id }) => id));
+        const result = await getTransactions(accounts.map(({ iban }) => iban));
 
         setBankAccounts(accounts);
         setTransactions(result);

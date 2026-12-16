@@ -1,19 +1,18 @@
 import { getExampleRate, type Currency } from '@/util/currency';
 import { mutate } from './store';
-import type { BankAccount, Id, Transaction } from './types';
+import type { BankAccount, Transaction } from './types';
 
-/** Who receives the transfer: an account id, or the IBAN when only that is known */
-export type TransferDestination =
-  | { destinationAccount: Id; destinationIban?: undefined }
-  | { destinationIban: string; destinationAccount?: undefined };
-
-export type TransferRequest = TransferDestination & {
-  originAccount: Id;
+/** IBANs may contain spaces and lower case letters */
+export interface TransferRequest {
+  originAccountIBAN: string;
+  destinationAccountIBAN: string;
   /** in the currency of the origin account */
   amount: number;
   /** free text, defaults to '' */
   reference?: string;
-};
+  /** whether the user chose to transfer to an external account */
+  externalTransfer: boolean;
+}
 
 export class TransferError extends Error {
   constructor(
@@ -28,12 +27,10 @@ const normalizeIban = (iban: string) => iban.replace(/\s/g, '').toUpperCase();
 
 const roundCents = (value: number) => Math.round(value * 100) / 100;
 
-const findDestination = (accounts: BankAccount[], request: TransferRequest) => {
-  if (request.destinationIban === undefined) {
-    return accounts.find(({ id }) => id === request.destinationAccount);
-  }
-  const iban = normalizeIban(String(request.destinationIban));
-  return accounts.find((account) => normalizeIban(account.iban) === iban);
+const findAccount = (accounts: BankAccount[], iban: string) => {
+  // the request body is not validated, so the IBAN could be missing
+  const normalized = normalizeIban(String(iban));
+  return accounts.find((account) => normalizeIban(account.iban) === normalized);
 };
 
 /**
@@ -42,11 +39,15 @@ const findDestination = (accounts: BankAccount[], request: TransferRequest) => {
  */
 export function createTransfer(request: TransferRequest): Promise<Transaction> {
   return mutate((db) => {
-    const { originAccount, amount, reference = '' } = request;
-    const origin = db.accounts.find(({ id }) => id === originAccount);
+    // the request body is not validated, so externalTransfer could be missing
+    const { amount, reference = '', externalTransfer = false } = request;
+    const origin = findAccount(db.accounts, request.originAccountIBAN);
     if (!origin) throw new TransferError(422, 'Unknown origin account');
 
-    const destination = findDestination(db.accounts, request);
+    const destination = findAccount(
+      db.accounts,
+      request.destinationAccountIBAN,
+    );
     if (!destination) {
       throw new TransferError(404, 'Destination account not found');
     }
@@ -69,12 +70,13 @@ export function createTransfer(request: TransferRequest): Promise<Transaction> {
 
     const transaction: Transaction = {
       id: db.transactions.reduce((max, { id }) => Math.max(max, id), 0) + 1,
-      originAccount: origin.id,
-      destinationAccount: destination.id,
+      originAccountIBAN: origin.iban,
+      destinationAccountIBAN: destination.iban,
       date: new Date().toISOString(),
       amount,
       currency: origin.currency,
       reference,
+      externalTransfer,
     };
     db.transactions.push(transaction);
     return transaction;

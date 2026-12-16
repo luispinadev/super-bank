@@ -23,14 +23,13 @@ export interface BankAccount {
 
 export interface Transaction {
   id: Id;
-  originAccount: Id; // -> BankAccount.id
-  destinationAccount: Id; // -> BankAccount.id
+  originAccountIBAN: string; // -> BankAccount.iban
+  destinationAccountIBAN: string; // -> BankAccount.iban
   date: string; // ISO date string
   amount: number;
   currency: string;
   reference: string; // free text, '' = none
-  // not stored: added when listing, to identify accounts of other customers
-  destinationIban?: string;
+  externalTransfer: boolean; // the user chose to transfer to an external account
 }
 
 export interface Db {

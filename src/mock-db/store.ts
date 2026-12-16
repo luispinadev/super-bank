@@ -29,7 +29,10 @@ export async function readDb(): Promise<Db> {
   try {
     const db = JSON.parse(await readFile(DB_PATH, 'utf8')) as Db;
     // optional when creating, and missing in files written before the field existed
-    for (const transaction of db.transactions) transaction.reference ??= '';
+    for (const transaction of db.transactions) {
+      transaction.reference ??= '';
+      transaction.externalTransfer ??= false;
+    }
     return db;
   } catch (err) {
     if ((err as NodeJS.ErrnoException).code !== 'ENOENT') throw err;
@@ -62,23 +65,15 @@ type Filters = Record<string, string>;
 
 export async function list(collection: Collection, filters: Filters = {}) {
   const db = await readDb();
-  const items: Entity[] =
-    collection === 'transactions'
-      ? db.transactions.map((transaction) => ({
-          ...transaction,
-          destinationIban: db.accounts.find(
-            ({ id }) => id === transaction.destinationAccount,
-          )?.iban,
-        }))
-      : db[collection];
-  const { accountId, ...rest } = filters;
+  const items: Entity[] = db[collection];
+  const { accountIBAN, ...rest } = filters;
   return items.filter((item) => {
     const record = item as unknown as Record<string, unknown>;
     if (
-      accountId !== undefined &&
+      accountIBAN !== undefined &&
       collection === 'transactions' &&
-      String(record.originAccount) !== accountId &&
-      String(record.destinationAccount) !== accountId
+      record.originAccountIBAN !== accountIBAN &&
+      record.destinationAccountIBAN !== accountIBAN
     ) {
       return false;
     }

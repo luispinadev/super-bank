@@ -9,18 +9,28 @@ import userEvent from '@testing-library/user-event';
 import BankAccountsCard from '../bank-accounts/BankAccountsCard';
 import TransfersCard from './TransfersCard';
 
+const ibanOf = (accountId: number) =>
+  `DK${String(accountId).padStart(16, '0')}`;
+
 const account = (
   id: number,
   name: string,
   currency: string,
   balance: number,
-): BankAccount => ({ id, ownerId: 12, name, currency, balance, iban: '' });
+): BankAccount => ({
+  id,
+  ownerId: 12,
+  name,
+  currency,
+  balance,
+  iban: ibanOf(id),
+});
 
 // Fake API: POST adds a transaction to the list that GET returns
 let accounts: BankAccount[];
 let transactions: Transaction[];
 let postFails: boolean;
-const EXTERNAL_IBAN = 'DK0000000000000007';
+const EXTERNAL_IBAN = ibanOf(7);
 const fetchMock = jest.fn();
 
 beforeEach(() => {
@@ -34,14 +44,13 @@ beforeEach(() => {
     const ok = (body: unknown) => ({ ok: true, json: async () => body });
     if (init?.method === 'POST') {
       if (postFails) return { ok: false, status: 500 };
-      const { destinationIban, ...values } = JSON.parse(String(init.body));
-      if (destinationIban && destinationIban !== EXTERNAL_IBAN) {
+      const values = JSON.parse(String(init.body));
+      const knownIbans = [...accounts.map(({ iban }) => iban), EXTERNAL_IBAN];
+      if (!knownIbans.includes(values.destinationAccountIBAN)) {
         return { ok: false, status: 404 };
       }
       const created = {
         id: 99,
-        destinationAccount: 7,
-        destinationIban: EXTERNAL_IBAN,
         currency: 'EUR',
         date: '2026-12-15T12:00:00.000Z',
         ...values,
@@ -100,10 +109,11 @@ describe('CreateTransferDialog', () => {
     const [url, init] = postCalls()[0];
     expect(url).toBe('/api/transfers');
     expect(JSON.parse(init.body)).toEqual({
-      originAccount: 1,
-      destinationAccount: 2,
+      originAccountIBAN: ibanOf(1),
+      destinationAccountIBAN: ibanOf(2),
       amount: 100,
       reference: 'Rent',
+      externalTransfer: false,
     });
   });
 
@@ -205,10 +215,11 @@ describe('CreateTransferDialog', () => {
       await screen.findByRole('cell', { name: EXTERNAL_IBAN }),
     ).toBeVisible();
     expect(JSON.parse(postCalls()[1][1].body)).toEqual({
-      originAccount: 1,
-      destinationIban: EXTERNAL_IBAN,
+      originAccountIBAN: ibanOf(1),
+      destinationAccountIBAN: EXTERNAL_IBAN,
       amount: 100,
       reference: '', // optional, left empty
+      externalTransfer: true,
     });
   });
 

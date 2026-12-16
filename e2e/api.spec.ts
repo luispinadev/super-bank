@@ -17,11 +17,13 @@ test('lists seeded resources', async ({ request }) => {
   }
 });
 
-test('filters by field and by accountId', async ({ request }) => {
+test('filters by field and by accountIBAN', async ({ request }) => {
   const accounts = await (await request.get('/api/accounts?ownerId=1')).json();
   expect(accounts.map((a: { id: number }) => a.id)).toEqual([1, 2]);
 
-  const txs = await (await request.get('/api/transactions?accountId=3')).json();
+  const txs = await (
+    await request.get('/api/transactions?accountIBAN=GB29NWBK60161331926819')
+  ).json();
   expect(txs.map((t: { id: number }) => t.id)).toEqual([2, 3]);
 });
 
@@ -30,8 +32,8 @@ test('create, read, patch, put and delete a transaction', async ({
 }) => {
   const created = await request.post('/api/transactions', {
     data: {
-      originAccount: 1,
-      destinationAccount: 3,
+      originAccountIBAN: 'DK5000400440116243',
+      destinationAccountIBAN: 'GB29NWBK60161331926819',
       date: '2026-12-12T12:00:00.000Z',
       amount: 42,
       currency: 'EUR',

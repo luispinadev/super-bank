@@ -120,17 +120,23 @@ export const useTransferFundsFormState = ({
     validators: { onChange: createTransferFundsSchema(bankAccounts) },
     onSubmit: async ({ value }) => {
       const fromAccount = findAccount(bankAccounts, value.fromAccountId);
-      if (!fromAccount) return; // not reachable, the options are these accounts
+      // TODO: small bug: If someone picks "External account" and types the IBAN of one of their own accounts, it's still marked as external"
+      // in reality, this external flag would best be set by the BE, by checking wether the IBAN belongs to bank..
+      const externalTransfer = value.toAccountId === EXTERNAL_ACCOUNT;
+      const destinationAccountIBAN = externalTransfer
+        ? removeSpaces(value.toIban)
+        : findAccount(bankAccounts, value.toAccountId)?.iban;
+      // not reachable, the options are these accounts
+      if (!fromAccount || !destinationAccountIBAN) return;
 
       setIsSubmitting(true);
       try {
         await createTransfer({
-          originAccount: fromAccount.id,
+          originAccountIBAN: fromAccount.iban,
+          destinationAccountIBAN,
           amount: value.amount,
           reference: value.reference.trim(),
-          ...(value.toAccountId === EXTERNAL_ACCOUNT
-            ? { destinationIban: removeSpaces(value.toIban) }
-            : { destinationAccount: Number(value.toAccountId) }),
+          externalTransfer,
         });
         onCreated();
       } catch (error) {

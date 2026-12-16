@@ -70,10 +70,12 @@ export function getBankAccounts(ownerId: string) {
 /**
  * List the transactions from or to any of the given accounts, newest first
  */
-export async function getTransactions(accountIds: number[]) {
+export async function getTransactions(accountIBANs: string[]) {
   const results = await Promise.all(
-    accountIds.map((id) =>
-      getJson<Transaction[]>(`transactions?accountId=${id}`),
+    accountIBANs.map((iban) =>
+      getJson<Transaction[]>(
+        `transactions?accountIBAN=${encodeURIComponent(iban)}`,
+      ),
     ),
   );
   // a transfer between two of the accounts is returned once for each of them
@@ -122,8 +124,8 @@ export async function createBankAccount(values: {
 }
 
 /**
- * Transfer money from an account of the user to another account, identified by
- * its id or, for external accounts, its IBAN. The amount is in the currency of the origin account.
+ * Transfer money from an account of the user to another account, both identified
+ * by their IBAN. The amount is in the currency of the origin account.
  * The reference is optional, and stored as an empty string if not provided.
  * Throws an ApiError with status 404 if the destination account doesn't exist
  */

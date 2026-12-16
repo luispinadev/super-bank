@@ -10,6 +10,10 @@ import TableContainer from '@mui/material/TableContainer';
 import TableHead from '@mui/material/TableHead';
 import TableRow from '@mui/material/TableRow';
 
+/*
+ * TODO: real life we would probably use a library to handle formatting
+ * because of locale requirements, and have this in a util
+ */
 const formatDate = (isoDate: string) =>
   new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric' }).format(
     new Date(isoDate),
@@ -17,7 +21,7 @@ const formatDate = (isoDate: string) =>
 
 interface TransfersTableProps {
   transactions: Transaction[];
-  /** accounts of the current user, used to show names instead of ids */
+  /** accounts of the current user, used to show names instead of IBANs */
   bankAccounts: BankAccount[];
 }
 
@@ -26,8 +30,20 @@ export default function TransfersTable({
   bankAccounts,
 }: TransfersTableProps) {
   // we only know the names of the user's own accounts
-  const getAccountName = (id: number) =>
-    bankAccounts.find((account) => account.id === id)?.name;
+  const renderAccount = (iban: string) =>
+    bankAccounts.find((account) => account.iban === iban)?.name ?? (
+      // Style to accomodate IBAN
+      <Box
+        component="span"
+        sx={{
+          display: 'inline-block',
+          minWidth: 88,
+          overflowWrap: 'anywhere',
+        }}
+      >
+        {iban}
+      </Box>
+    );
 
   return (
     <TableContainer>
@@ -52,24 +68,10 @@ export default function TransfersTable({
                 {formatDate(transaction.date)}
               </TableCell>
               <TableCell>
-                {getAccountName(transaction.originAccount) ??
-                  `Account ${transaction.originAccount}`}
+                {renderAccount(transaction.originAccountIBAN)}
               </TableCell>
               <TableCell>
-                {getAccountName(transaction.destinationAccount) ?? (
-                  // Style to accomodate IBAN
-                  <Box
-                    component="span"
-                    sx={{
-                      display: 'inline-block',
-                      minWidth: 88,
-                      overflowWrap: 'anywhere',
-                    }}
-                  >
-                    {transaction.destinationIban ??
-                      `Account ${transaction.destinationAccount}`}
-                  </Box>
-                )}
+                {renderAccount(transaction.destinationAccountIBAN)}
               </TableCell>
               <TableCell sx={{ minWidth: 88, overflowWrap: 'anywhere' }}>
                 {transaction.reference}

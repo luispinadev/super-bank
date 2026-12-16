@@ -62,12 +62,13 @@ export const test = base.extend<Fixtures>({
       for (let n = 1; n <= count; n++) {
         const response = await request.post('/api/transactions', {
           data: {
-            originAccount: from.id,
-            destinationAccount: to.id,
+            originAccountIBAN: from.iban,
+            destinationAccountIBAN: to.iban,
             date: new Date(Date.UTC(2026, 11, n, 12)).toISOString(),
             amount: n * 10,
             currency: from.currency,
             reference: `Ref ${n}`,
+            externalTransfer: false,
           },
         });
         expect(response.ok()).toBeTruthy();
