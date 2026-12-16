@@ -22,6 +22,7 @@ export default function BankAccountsCard() {
       <Box
         sx={{
           display: 'flex',
+          flexWrap: 'wrap', // the button moves below the title on phones
           justifyContent: 'space-between', // Pushes sibling left and button right
           alignItems: 'center',
           gap: 2, // Prevents elements from touching on smaller screens

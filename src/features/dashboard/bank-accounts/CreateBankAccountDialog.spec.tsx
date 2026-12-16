@@ -1,8 +1,6 @@
 import type { BankAccount } from '@/lib/mock-db/types';
-import { AuthSessionProvider } from '@/util/auth';
-import { STORAGE_KEYS } from '@/util/storage';
+import { renderWithSession } from '@/test-util/renderWithSession';
 import {
-  render,
   screen,
   waitForElementToBeRemoved,
   within,
@@ -10,19 +8,12 @@ import {
 import userEvent from '@testing-library/user-event';
 import BankAccountsCard from './BankAccountsCard';
 
-// Next's router is not available outside the app
-jest.mock('next/navigation', () => ({
-  useRouter: () => ({ push: jest.fn() }),
-}));
-
 // Fake API: POST adds an account to the list that GET returns
 let accounts: BankAccount[];
 let postFails: boolean;
 const fetchMock = jest.fn();
 
 beforeEach(() => {
-  localStorage.clear();
-  localStorage.setItem(STORAGE_KEYS.USER_ID, '12');
   accounts = [];
   postFails = false;
   fetchMock.mockReset();
@@ -44,11 +35,7 @@ const postCalls = () =>
 // Rendered through the card, to cover the refresh of the list as well
 async function openDialog() {
   const user = userEvent.setup();
-  render(
-    <AuthSessionProvider>
-      <BankAccountsCard />
-    </AuthSessionProvider>,
-  );
+  renderWithSession(<BankAccountsCard />);
   await screen.findByText('No bank accounts');
   await user.click(screen.getByRole('button', { name: /create account/i }));
   const dialog = within(
@@ -136,12 +123,7 @@ describe('CreateBankAccountDialog', () => {
   });
 
   it('cannot be opened without a logged in user', () => {
-    localStorage.clear();
-    render(
-      <AuthSessionProvider>
-        <BankAccountsCard />
-      </AuthSessionProvider>,
-    );
+    renderWithSession(<BankAccountsCard />, { loggedIn: false });
     expect(
       screen.getByRole('button', { name: /create account/i }),
     ).toBeDisabled();

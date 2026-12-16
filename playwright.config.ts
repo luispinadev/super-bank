@@ -1,90 +1,61 @@
 import { defineConfig, devices } from '@playwright/test';
 
-/**
- * Read environment variables from file.
- * https://github.com/motdotla/dotenv
- */
-// import dotenv from 'dotenv';
-// import path from 'path';
-// dotenv.config({ path: path.resolve(__dirname, '.env') });
+// Not the port of `pnpm dev`, so that both can run at the same time
+const PORT = 3100;
+const baseURL = `http://localhost:${PORT}`;
+
+const API_TESTS = /api\.spec\.ts/;
+const RESPONSIVE_TESTS = /responsive\.spec\.ts/;
 
 /**
- * See https://playwright.dev/docs/test-configuration.
+ * See e2e/README.md for how the suite is set up, and
+ * https://playwright.dev/docs/test-configuration for the options.
  */
 export default defineConfig({
   testDir: './e2e',
-  /* Run tests in files in parallel */
+  /* Every UI test creates its own customer, so they can all run in parallel */
   fullyParallel: true,
   /* Fail the build on CI if you accidentally left test.only in the source code. */
   forbidOnly: !!process.env.CI,
-  /* Retry on CI only */
   retries: process.env.CI ? 2 : 0,
-  /* Opt out of parallel tests on CI. */
   workers: process.env.CI ? 1 : undefined,
-  /* Reporter to use. See https://playwright.dev/docs/test-reporters */
-  reporter: 'html',
-  /* Shared settings for all the projects below. See https://playwright.dev/docs/api/class-testoptions. */
+  reporter: [['list'], ['html', { open: 'never' }]],
   use: {
-    /* Base URL to use in actions like `await page.goto('')`. */
-    // baseURL: 'http://localhost:3000',
-
-    /* Collect trace when retrying the failed test. See https://playwright.dev/docs/trace-viewer */
-    trace: 'on-first-retry',
+    baseURL,
+    /* Transfer dates are displayed in the time zone of the browser */
+    timezoneId: 'UTC',
+    trace: 'retain-on-failure',
   },
 
-  /* Configure projects for major browsers */
   projects: [
-    /* Mock API tests: browserless, run once (they share the mock DB file). */
-    {
-      name: 'api',
-      testMatch: /api\.spec\.ts/,
-      fullyParallel: false,
-      use: { baseURL: process.env.API_BASE_URL ?? 'http://localhost:3000' },
-    },
-
+    /* Mock API tests: browserless. They reset the DB, so the UI tests wait for them */
+    { name: 'api', testMatch: API_TESTS },
     {
       name: 'chromium',
-      testIgnore: /api\.spec\.ts/,
+      testIgnore: API_TESTS,
+      dependencies: ['api'],
       use: { ...devices['Desktop Chrome'] },
     },
-
     {
       name: 'firefox',
-      testIgnore: /api\.spec\.ts/,
+      testIgnore: [API_TESTS, RESPONSIVE_TESTS],
+      dependencies: ['api'],
       use: { ...devices['Desktop Firefox'] },
     },
-
     {
       name: 'webkit',
-      testIgnore: /api\.spec\.ts/,
+      testIgnore: [API_TESTS, RESPONSIVE_TESTS],
+      dependencies: ['api'],
       use: { ...devices['Desktop Safari'] },
     },
-
-    /* Test against mobile viewports. */
-    // {
-    //   name: 'Mobile Chrome',
-    //   use: { ...devices['Pixel 5'] },
-    // },
-    // {
-    //   name: 'Mobile Safari',
-    //   use: { ...devices['iPhone 12'] },
-    // },
-
-    /* Test against branded browsers. */
-    // {
-    //   name: 'Microsoft Edge',
-    //   use: { ...devices['Desktop Edge'], channel: 'msedge' },
-    // },
-    // {
-    //   name: 'Google Chrome',
-    //   use: { ...devices['Desktop Chrome'], channel: 'chrome' },
-    // },
   ],
 
-  /* Run your local dev server before starting the tests */
-  // webServer: {
-  //   command: 'npm run start',
-  //   url: 'http://localhost:3000',
-  //   reuseExistingServer: !process.env.CI,
-  // },
+  /* Test a fresh production build, with its own DB file */
+  webServer: {
+    command: `pnpm exec next build && pnpm exec next start -p ${PORT}`,
+    url: baseURL,
+    env: { MOCK_DB_PATH: '.mock-db/e2e.json' },
+    reuseExistingServer: false, // it could be an outdated build
+    timeout: 120_000,
+  },
 });

@@ -1,14 +1,8 @@
 import type { BankAccount } from '@/lib/mock-db/types';
 import { notifyBalancesChanged } from '@/util/api/hooks';
-import { AuthSessionProvider } from '@/util/auth';
-import { STORAGE_KEYS } from '@/util/storage';
-import { act, render, screen } from '@testing-library/react';
+import { renderWithSession } from '@/test-util/renderWithSession';
+import { act, screen } from '@testing-library/react';
 import CustomerInfo from './CustomerInfo';
-
-// Next's router is not available outside the app
-jest.mock('next/navigation', () => ({
-  useRouter: () => ({ push: jest.fn() }),
-}));
 
 const account = (id: number, currency: string, balance: number) => ({
   id,
@@ -23,8 +17,6 @@ let accounts: BankAccount[];
 let accountsFail: boolean;
 
 beforeEach(() => {
-  localStorage.clear();
-  localStorage.setItem(STORAGE_KEYS.USER_ID, '12');
   accounts = [];
   accountsFail = false;
   global.fetch = jest.fn(async (url: string) => {
@@ -38,12 +30,7 @@ beforeEach(() => {
   }) as jest.Mock;
 });
 
-const renderInfo = () =>
-  render(
-    <AuthSessionProvider>
-      <CustomerInfo />
-    </AuthSessionProvider>,
-  );
+const renderInfo = () => renderWithSession(<CustomerInfo />);
 
 describe('CustomerInfo', () => {
   it('shows the sum of all balances in EUR and the number of accounts', async () => {

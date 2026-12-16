@@ -8,6 +8,9 @@
     "start": "next start",
     "lint": "eslint",
     "test": "jest --passWithNoTests",
+    "test:e2e": "playwright test",
+    "test:e2e:quick": "playwright test --project=chromium",
+    "test:e2e:ui": "playwright test --ui",
     "format": "prettier --write .",
     "format:check": "prettier --check ."
   },

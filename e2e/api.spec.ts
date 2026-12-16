@@ -1,7 +1,7 @@
 import { test, expect } from '@playwright/test';
 
-// Requires the app to be running (`pnpm dev`). Tests share the mock DB file,
-// so they run serially and reset to the seed data before each test.
+// These tests use the seed data, so they run serially and reset the DB before each
+// test. The UI tests only start once they are done (see playwright.config.ts).
 test.describe.configure({ mode: 'serial' });
 
 test.beforeEach(async ({ request }) => {

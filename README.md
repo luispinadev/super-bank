@@ -49,39 +49,18 @@ The easiest way to deploy your Next.js app is to use the [Vercel Platform](https
 Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
 
 
-## E2E Tests
+## E2E Tests (Playwright)
 
-Playwright Test project.
+The E2E tests cover the customer dashboard. They build and start the app on their own,
+so there is no need to have it running:
 
-Inside that directory, you can run several commands:
+```bash
+pnpm test:e2e
+```
 
-  ```pnpm exec playwright test```
-    Runs the end-to-end tests.
+See [e2e/README.md](./e2e/README.md) for the other commands, how the mock DB is set up for
+the tests, and how to add new ones.
 
-  ```pnpm exec playwright test --ui```
-    Starts the interactive UI mode.
-
-  ```pnpm exec playwright test --project=chromium```
-    Runs the tests only on Desktop Chrome.
-
-  ```pnpm exec playwright test example```
-    Runs the tests in a specific file.
-
-  ```pnpm exec playwright test --debug```
-    Runs the tests in debug mode.
-
-  ```pnpm exec playwright codegen```
-    Auto generate tests with Codegen.
-
-We suggest that you begin by typing:
-
-    pnpm exec playwright test
-
-And check out the following files:
-  - ./e2e/example.spec.ts - Example end-to-end test
-  - ./playwright.config.ts - Playwright Test configuration
-
-Visit https://playwright.dev/docs/intro for more information
 ## Component Tests (Jest + React Testing Library)
 
 Component tests live next to the component they test, named `<Component>.spec.tsx`
@@ -102,6 +81,13 @@ pnpm test --watch
 - `moduleNameMapper` maps the `@/` import alias to `src/`.
 - `jest.setup.ts` adds the [jest-dom](https://github.com/testing-library/jest-dom) matchers (`toBeVisible`, `toHaveAccessibleDescription`, `toBeRequired`, ...).
 - `/e2e/` is excluded: those are Playwright tests (see above).
+- `src/test-util/renderWithSession.tsx` renders a component as a logged in user, for components that read the session.
+
+### What to test here
+
+Only components that have internal state or fetch data. Presentational components are
+covered through the components and E2E tests that display them. Details such as each validation rule belong
+here, while the E2E tests only cover the ones that support a user flow.
 
 ### Best practices and patterns
 
