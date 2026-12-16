@@ -54,16 +54,18 @@ While I have used LLM assistance to fix typos in this document, it was entirely 
 
 ## Technical Stack
 
-Whenever I do this type of exercise, I try to pick a couple of tech tools that I am not very familiar with and would like to learn a bit, to get a bit more out of the experience. In this case, I picked Next.js, Material UI and Playwright, since these were mentioned as relevant techs in the posting, and tanstack react query as I have used it briefly and find it interesting.
+Whenever I do this type of exercise, I try to pick a couple of tech tools that I am not very familiar with and would like to learn a bit, to get a bit more out of the experience. In this case, I picked Next.js, Material UI and Playwright, since these were mentioned as relevant techs, and tanstack react query as I have used it briefly and find it interesting.
 
 The main techs of note are:
 
 - Next.js: project framework and router
 - Material UI (and a sprinkling of CSS modules): styles
-- Playwright: mostly E2E tests
+- Playwright: E2E tests
+- jest + testing library for unit and compoennt tests
 - React 19 (turned the new compiler on, which should make it no longer required to manually memoize functions and removes most typical component-level performance concerns!)
 - TanStack Form + zod: form state and validation
 - TanStack Query: data fetching, shared cache and cache invalidation, behind small custom hooks (`src/util/api/hooks.ts`)
+- eslint + prettier formatter
 
 One thing that I skipped for brevity was setting up Storybook, which is something I would normally want to have at least for the design system pure UI components (great for doing UI work in isolation, self-documenting, visual testing and integration with design software like Figma).
 I have also not set up any CI in the GitHub repo.
@@ -99,7 +101,7 @@ The source code is thus split into these folders:
 
 - `app`: the Next.js file-system routes, pages containing top-level structure
 
-- `design-system`: purely presentational, feature-agnostic UI components
+- `design-system`: purely presentational, feature-agnostic UI components. Since this was kind of improvised, it is more the skeleton of an incomplete design system, but the good intention is there..
 
 - `features`: component code grouped by feature. Interdependencies are to be avoided.
 
@@ -113,6 +115,9 @@ Unit/component-level tests are co-located; E2E test suites (Playwright) are plac
 
 # TODOs (so many...)
 
+- there are too many inline styles, unnecessarily so, because I made up the design system as I coded the solution
+- look into making reusable form input components for the various input types, as current  implementation inline in forms is quite verbose and repetitive
+- Remove imports of types from "mockDb": we often need to typecast string->Currency, proper API typings or some other form of shared schema would be used real life rather than this solution.
 - Error boundaries / fallback UI or similar when data fetching fails
 - would have been great to have sort/filter features, even though typically in this type of app, these would mostly be done on the BE
 - individual "account details" and "new fund transfer" actions in the individual bank account rows: currently just a dummy alert message

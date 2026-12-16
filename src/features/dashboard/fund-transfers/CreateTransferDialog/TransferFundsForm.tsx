@@ -1,6 +1,6 @@
 'use client';
 
-import { accountLabel } from '@/features/dashboard/fund-transfers/accountLabel';
+import AccountLabel from '@/features/dashboard/fund-transfers/AccountLabel';
 import type { BankAccount } from '@/mock-db/types';
 import { getExampleRate, type Currency } from '@/util/currency';
 import MenuItem from '@mui/material/MenuItem';
@@ -60,7 +60,11 @@ export default function TransferFundsForm({
                     value={account.iban}
                     disabled={account.iban === fromAccount.iban}
                   >
-                    {accountLabel(account)}
+                    <AccountLabel
+                      name={account.name}
+                      currency={account.currency as Currency}
+                      balance={account.balance}
+                    />
                   </MenuItem>
                 ))}
                 <MenuItem value={EXTERNAL_ACCOUNT}>External account</MenuItem>

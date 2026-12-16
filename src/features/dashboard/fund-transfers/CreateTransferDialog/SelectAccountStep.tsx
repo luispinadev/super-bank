@@ -10,8 +10,9 @@ import DialogContentText from '@mui/material/DialogContentText';
 import MenuItem from '@mui/material/MenuItem';
 import Stack from '@mui/material/Stack';
 import TextField from '@mui/material/TextField';
-import { accountLabel } from '../accountLabel';
 import AccountSummaryCard from '../AccountSummaryCard';
+import AccountLabel from '@/features/dashboard/fund-transfers/AccountLabel';
+import { Currency } from '@/util/currency';
 
 interface SelectAccountStepProps {
   accountsLoaded: boolean;
@@ -61,7 +62,11 @@ export default function SelectAccountStep({
             >
               {bankAccounts.map((account) => (
                 <MenuItem key={account.id} value={account.iban}>
-                  {accountLabel(account)}
+                  <AccountLabel
+                    name={account.name}
+                    currency={account.currency as Currency}
+                    balance={account.balance}
+                  />
                 </MenuItem>
               ))}
             </TextField>
