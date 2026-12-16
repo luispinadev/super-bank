@@ -38,6 +38,9 @@ export default function CreateTransferDialog({
   const [dialogVisible, setDialogVisible] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string>();
+
+  // NOTE: (maintenance) the boilerplate for Snackbar usage (in this case toggled by `SuccessVisible`) would go into the "design-systen/feedback" folder
+  // to avoid this verbose implementation and the code duplication
   const [successVisible, setSuccessVisible] = useState(false);
 
   const handleCreated = () => {

@@ -44,7 +44,7 @@ export default function TransfersCard() {
       >
         <Box sx={{ mb: 1 }}>
           <Typography variant="h5" component="h2" sx={{ fontWeight: 700 }}>
-            Transactions
+            Fund Transfers
           </Typography>
           <Typography variant="body2" color="text.secondary">
             Latest transfers from and to your accounts
@@ -57,7 +57,7 @@ export default function TransfersCard() {
       ) : hasError ? (
         <Typography>Error</Typography>
       ) : transactionDataLoaded && transactions.length === 0 ? (
-        <Typography>No transactions</Typography>
+        <Typography>No fund transfers</Typography>
       ) : transactionDataLoaded ? (
         <>
           <TransfersTable

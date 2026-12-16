@@ -1,3 +1,16 @@
+## SUper Bank demo app
+
+Dear Reviewer, please make sure to consult the co-located [Review Notes document](./REVIEW_NOTES.md).
+
+Given that this is an oflfine exercise, I wrote down some hopefully relevant contextual information to support your review (requirements refinement, technical decisions etc.) that would normally be established in other stages or a project's development prior to a code review.
+
+The rest of this file contains the boilerplate README note frmo the Next.js project generator.
+
+--------------------
+Generated project README
+--------------------
+
+
 This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
 
 ## Getting Started

@@ -9,12 +9,14 @@ import TableCell from '@mui/material/TableCell';
 import { SyntheticEvent, useState } from 'react';
 
 /**
- * EXAMPLE OF AN ACCESSIBLE COMPONENT:
+ * NOTE: Example of a component more thoughtfully made accesible
  * - check keyboard control
  * - check adequate contrast
  * - check accessibility tab making the action explicit
  */
 export default function IbanCell({ account }: { account: BankAccount }) {
+  // NOTE: (maintenance) the boilerplate for Snackbar usage would go into the "design-systen/feedback" folder
+  // to avoid this verbose implementation and the code duplication
   const [isSnackbarOpen, setIsSnackbarOpen] = useState(false);
   const [copyCount, setCopyCount] = useState(0);
 
