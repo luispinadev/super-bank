@@ -57,8 +57,10 @@ The main techs of note are:
 - Playwright: mostly E2E test
 - React 19 (turned the new compiler on, which should make it no longer required to manually memoize functions and removes most typical component level performance concerns!)
 - tanstack/react-form + zod for form state and validation
+- tanstack react-query for data fetching
 
 One thing that I skipped for brevity was setting up Storybook, which is something I would normally want to have at least for the design system pure UI components (great for doing UI work in isolation, self documenting, visual testing and integration with design software like Figma).
+I have also not setup any CI in the github repo.
 
 ## LLM Usage
 

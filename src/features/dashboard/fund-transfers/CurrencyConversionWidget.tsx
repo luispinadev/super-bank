@@ -4,8 +4,6 @@ import { Currency, formatMoney } from '@/util/currency';
 import Paper from '@mui/material/Paper';
 import Typography from '@mui/material/Typography';
 
-export const TRANSFER_FUNDS_FORM_ID = 'transfer-funds-form';
-
 interface CurrencyConversionWidgetProps {
   amount: number;
   fromCurrency: Currency;

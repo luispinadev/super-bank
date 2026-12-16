@@ -23,7 +23,6 @@
     "@mui/material": "^9.6.0",
     "@mui/material-nextjs": "^9.6.0",
     "@tanstack/react-form": "^1.33.6",
-    "@tanstack/react-form-nextjs": "^1.33.6",
     "next": "16.5.1",
     "react": "19.3.1",
     "react-dom": "19.3.1",

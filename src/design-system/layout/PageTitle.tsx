@@ -2,10 +2,15 @@ import Box from '@mui/material/Box';
 import Typography from '@mui/material/Typography';
 
 interface PageTitleProps {
+  centered?: boolean;
   title: string;
   summary: string;
 }
-export default function PageTitle({ title, summary }: PageTitleProps) {
+export default function PageTitle({
+  centered,
+  title,
+  summary,
+}: PageTitleProps) {
   return (
     <Box
       sx={{
@@ -14,10 +19,19 @@ export default function PageTitle({ title, summary }: PageTitleProps) {
         mb: 3,
       }}
     >
-      <Typography variant="h4" component="h1" sx={{ fontWeight: 700 }}>
+      <Typography
+        align={centered ? 'center' : undefined}
+        variant="h4"
+        component="h1"
+        sx={{ fontWeight: 700 }}
+      >
         {title}
       </Typography>
-      <Typography variant="subtitle1" color="text.secondary">
+      <Typography
+        align={centered ? 'center' : undefined}
+        variant="subtitle1"
+        color="text.secondary"
+      >
         {summary}
       </Typography>
     </Box>
