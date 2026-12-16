@@ -9,7 +9,9 @@ import Box from '@mui/material/Box';
 import Grid from '@mui/material/Grid';
 
 /**
- * This is where the customer can manage their bank accounts and fund transfers
+ * This is where the customer can manage their bank accounts and fund transfers.
+ * Note that, given that auth is out of scope, we are not checking for a valid session
+ * before loading the page, which will cause an empety skeleton page to be shown.
  */
 export default function CustomerDashboard() {
   return (

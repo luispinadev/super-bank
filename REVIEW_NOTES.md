@@ -2,34 +2,46 @@
 
 Here are a few decisions that I have made in terms of requirements and scope.
 
-### Various 
-- white label vs in-house (theming, modularity, etc.): it's an in house app
+### Customers and homepage
+
 - app is for Private customers: no multi user/tenant
+- tried to stick to the core requirements. Added a mock homepage with ana ccount creation / login flow to make it easier to try out mutation features runtime
+- made a dummy homepage that allows to create a new user account or select from one of the existing ones
+
+### Bank accounts
+
 - there are no shared bank accounts
 - all accounts are simple debit accounts
 - account creation and fund transfers are stateless
-- no concerns about real time data sync multi device or across tabs
-- no document or report generation features
+- expanded the schema a bit: Added `IBAN` and `name` fields to the bank accounts, and a `reference` field to fund transfers. Created a Customer table, which contains first and last name of the customer.
+
+### Fund transfers
+
+- fund transfers can be done between customer's own accounts, or towards external IBANs (but the external IBANs must exist in the database tied to another customer account). This allows to simulate error situation where IBAN doe snot work.
 - no concern about checking targert account owner name etc, like one would have in a real banking app currently
 - no IBAN validation, just mock
+- we are not applying upper limits to funds transfer. Real world, there would be regulatory concerns and business rules depending on value.
+- no "address book": would have been nice to improve UX to be able to easily select previously used external fund destinations, but no time
+
+### Money and currency conversion
+
+- we are using a static currency conversion table for simplicity. Real world, currency conversion rates are dynamic: we would need to fetch conversion rates real time and to log the applied currency rates for each inter-currency fund transfer
+- money values will have at most 2 decimals. Real world we would probably need to dig into the rouding math as we have some currency conversion calculations,and validation rules that would probaly not hold up in reality, and check wether the data types used to store the data are suited to all cases (more of a BE concern but worth mentioning IMO)
+
+### Application-wide
+
+#### Functional
+
+- white label vs in-house (theming, modularity, etc.): it's an in house app
+- no document or report generation features
+- tables are not filterable/sortable, nor optimized for very large number of elements (no windowing or other rendering performance adjustments, although I'm happy to get into it in a review :) )
+
+#### Non functional
+
+- no concerns about real time data sync multi device or across tabs
 - no internationalization/translation concerns: copy text is inline
 - desktop first app, responsive
 - no analytics or logging
-- we are using a static currency conversion table for simplicity. Real world, currency conversion rates are dynamic: we would need to fetch conversion rates real time and to log the applied currency rates for each inter-currency fund transfer
-- money values will have at most 2 decimals. Real world we would probably need to dig into the rouding math as we have some currency conversion calculations,and validation rules that would probaly not hold up in reality, and check wether the data types used to store the data are suited to all cases (more of a BE concern but worth mentioning IMO)
-- we are not applying upper limits to funds transfer. Real world, there would be regulatory concerns and business rules depending on value.
-- fund transfers can be done between customer's own accounts, or towards external IBANs (but the external IBANs must exist in the database tied to another customer account). This allows to simulate error situation where IBAN doe snot work.
-- no "address book": would have been nice to improve UX to be able to easily select previously used external fund destinations, but no time
-
-
-### Functional requirements
-
-- tried to stick to the core requirements. Added a mock homepage with ana ccount creationg / login flow to amke it easier to try out mutation features runtime
-- expanded the schema a bit: Added `IBAN` and `name` fields to the bank accounts, and a `reference` field to fund transfers. Created a Customer table, which contains first and last name of the customer.
-- made a dummy homepage that allows to create a new user account or select from one of the existing ones
-- tables are not filterable/sortable, nor optimized for very large number of elements (no windowing or other rendering performance adjustments, although I'm happy to get into it in a review :) )
-
-### Non functional requirements
 - did not optimise app for performance in any way (real world we would check bundle size, page load metrics like "core web vitals", collect analytics, etc.)
 - accessibility is a concern, tried to properly label components and have functionnning keyvboard navigation. Real world, following WCAG guidelines, doing some accesiblity testing with Axe tools and testing with real users would be relevant, specially for a banking app.
 - UX design is a concern: tried to use appropriate UI blocks, sensible alignment and spacing to groupd features together, clearly marked points of interactions, etc.
@@ -52,7 +64,7 @@ One thing that I skipped for brevity was setting up Storybook, which is somethin
 
 LLM (Claude) was used primarily for two types of task:
 - generated the mock API (`app/api/` routes) and mock DB used to support the application. This was a fast way to have a functional mock REST API to run the app against, with local persistence
-- generated most of the test code, both E2E and component tests: while I would have loved to spend some time working on tests, particularly playwright, the limited time I have available to make this exercise made me decide to go this route.
+- generated most test code, both E2E and component tests: while I would have loved to spend some time working on tests, particularly playwright, the limited time I have available to make this exercise made me decide to go this route. I acted in this case as a code reviewer for the test code, and later on adjusted tests as I made some changes to the code / fixed bugs.
 - small assists here and there, and a lot of rubber ducking and saving me time I would otherwise have spend digging into the MaterialUI and NextJS docs.
 
 (Not sure if it's very useful, but I did have the LLM assistant log code changes it did into the `LLM_USAGE_LOG.md` file, by adding a not for that purpose in AGENTS.md file).

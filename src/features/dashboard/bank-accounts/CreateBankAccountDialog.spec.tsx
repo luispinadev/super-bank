@@ -117,6 +117,7 @@ describe('CreateBankAccountDialog', () => {
   it.each([
     ['0', 'Initial balance must be at least 1'],
     ['10.999', 'Initial balance can have at most 2 decimals'],
+    ['1000001', 'Initial balance can be at most 1,000,000'],
   ])('rejects an initial balance of %s', async (value, message) => {
     const { user, dialog } = await openDialog();
     const balance = dialog.getByLabelText(/initial balance/i);
