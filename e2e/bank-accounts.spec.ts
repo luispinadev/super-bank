@@ -21,10 +21,6 @@ test('shows the attributes and controls of each bank account', async ({
       currency,
       '', // controls, they only contain icons
     ]);
-    // the controls are placeholders for now, so only their presence is tested
-    await expect(
-      row.getByRole('button', { name: `Account details for ${name}` }),
-    ).toBeVisible();
     await expect(
       row.getByRole('button', { name: `New fund transfer from ${name}` }),
     ).toBeVisible();

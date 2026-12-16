@@ -30,6 +30,7 @@ export default function PageTitle({
       <Typography
         align={centered ? 'center' : undefined}
         variant="subtitle1"
+        component="p" // an h6 by default
         color="text.secondary"
       >
         {summary}

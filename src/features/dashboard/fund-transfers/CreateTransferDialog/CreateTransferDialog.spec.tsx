@@ -289,6 +289,44 @@ describe('CreateTransferDialog', () => {
     expect(await screen.findByRole('cell', { name: '€400.00' })).toBeVisible();
   });
 
+  it('starts with the account chosen when opened from its row', async () => {
+    renderWithSession(<BankAccountsCard />);
+    await user.click(
+      await screen.findByRole('button', {
+        name: 'New fund transfer from Travel',
+      }),
+    );
+    expect(screen.queryByLabelText(/from account/i)).toBeNull();
+    await select(/to account/i, /savings/i);
+    await user.type(input(/amount \(USD\)/i), '40');
+    await submit();
+
+    await dialogClosed();
+    expect(screen.getByText('Transfer completed')).toBeVisible();
+    expect(postedTransfers()).toMatchObject([
+      {
+        originAccountIBAN: ibanOf(2),
+        destinationAccountIBAN: ibanOf(1),
+        amount: 40,
+      },
+    ]);
+  });
+
+  it('can still change the account when opened from a row', async () => {
+    renderWithSession(<BankAccountsCard />);
+    await user.click(
+      await screen.findByRole('button', {
+        name: 'New fund transfer from Travel',
+      }),
+    );
+    await click(/back/i);
+    expect(
+      screen.getByRole('combobox', { name: /from account/i }),
+    ).toHaveTextContent(/travel/i);
+    await confirmAccount(/savings/i);
+    expect(input(/amount \(EUR\)/i)).toBeVisible();
+  });
+
   it('offers accounts that were created after the card loaded', async () => {
     accounts = [];
     await renderAndOpen();

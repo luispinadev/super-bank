@@ -109,6 +109,8 @@ describe('createTransfer', () => {
     ['the origin account', 422, EUR_IBAN, EUR_IBAN, 1],
     ['more than the balance', 422, EUR_IBAN, USD_IBAN, 99999],
     ['a negative amount', 422, EUR_IBAN, USD_IBAN, -1],
+    ['a fraction of a cent', 422, EUR_IBAN, USD_IBAN, 0.004],
+    ['more than 2 decimals', 422, EUR_IBAN, USD_IBAN, 10.005],
   ])(
     'rejects %s and changes nothing',
     async (_, status, originAccountIBAN, destinationAccountIBAN, amount) => {

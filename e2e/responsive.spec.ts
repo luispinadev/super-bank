@@ -18,6 +18,21 @@ async function getBox(locator: Locator) {
 // NOTE: toBeVisible() also passes for elements that overflow their container or are
 // scrolled out of view, hence the checks of positions and of the visible ratio
 for (const { device, width, height, sideBySide } of VIEWPORTS) {
+  test(`fits the homepage on a ${device} (${width}px)`, async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    await page.goto('/');
+
+    for (const name of ['Login', 'Create account']) {
+      await expect(page.getByRole('button', { name })).toBeInViewport({
+        ratio: 1,
+      });
+    }
+    const contentWidth = await page.evaluate(
+      () => document.documentElement.scrollWidth,
+    );
+    expect(contentWidth).toBeLessThanOrEqual(width);
+  });
+
   test(`fits the dashboard on a ${device} (${width}px)`, async ({
     page,
     createCustomer,

@@ -3,19 +3,23 @@
 import { Loading } from '@/design-system/feedback/Loading';
 import Button from '@/design-system/input/Button';
 import { useGetCustomerTransactions } from '@/util/api/hooks';
+import { useAuthSession } from '@/util/auth';
+import AddIcon from '@mui/icons-material/Add';
 import Box from '@mui/material/Box';
 import Paper from '@mui/material/Paper';
 import Typography from '@mui/material/Typography';
-import CreateTransactionDialog from './CreateTransferDialog';
+import CreateTransferDialog from './CreateTransferDialog';
 import TransfersTable from './TransfersTable';
 import { useState } from 'react';
 
 const LATEST_COUNT = 5;
 
 export default function TransfersCard() {
+  const { userId } = useAuthSession();
   const { bankAccounts, isError, isLoading, isSuccess, transactions } =
     useGetCustomerTransactions();
 
+  const [dialogVisible, setDialogVisible] = useState(false);
   const [showAll, setShowAll] = useState(false);
   const handleToggleShowAll = () => {
     setShowAll(!showAll);
@@ -44,7 +48,17 @@ export default function TransfersCard() {
             Latest transfers from and to your accounts
           </Typography>
         </Box>
-        <CreateTransactionDialog />
+        <Button.Primary
+          startIcon={<AddIcon />}
+          disabled={!userId}
+          onClick={() => setDialogVisible(true)}
+        >
+          Create transfer
+        </Button.Primary>
+        <CreateTransferDialog
+          open={dialogVisible}
+          onClose={() => setDialogVisible(false)}
+        />
       </Box>
       {isLoading ? (
         <Loading />

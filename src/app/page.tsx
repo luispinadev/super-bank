@@ -24,7 +24,7 @@ export default function Home() {
           summary="Setup your mock account or use an existing one"
         />
 
-        <Stack spacing={4} sx={{ mx: 10, alignItems: 'center' }}>
+        <Stack spacing={4} sx={{ alignItems: 'center' }}>
           <LoginForm />
           <CreateAccountCard />
         </Stack>

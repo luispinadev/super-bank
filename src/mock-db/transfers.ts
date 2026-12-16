@@ -57,6 +57,9 @@ export function createTransfer(request: TransferRequest): Promise<Transaction> {
     if (!Number.isFinite(amount) || amount <= 0) {
       throw new TransferError(422, 'Invalid amount');
     }
+    if (roundCents(amount) !== amount) {
+      throw new TransferError(422, 'Amount has more than 2 decimals');
+    }
     if (amount > origin.balance) {
       throw new TransferError(422, 'Insufficient funds');
     }

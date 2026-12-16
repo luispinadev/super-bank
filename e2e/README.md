@@ -95,4 +95,3 @@ the API tests, and are skipped if those fail.
 - **TODO, mobile UX:** on phones, the controls of each account are only reachable by scrolling the
   table sideways. This is accepted for now, and `responsive.spec.ts` only checks that they can be
   reached.
-- The account controls only show an alert message for now, so just their presence is tested.

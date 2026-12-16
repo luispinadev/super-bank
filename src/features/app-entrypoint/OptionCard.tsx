@@ -17,11 +17,13 @@ export default function OptionCard({
   onClick,
 }: OptionCardProps) {
   return (
-    <Paper sx={{ display: 'flex', minWidth: '600px', maxWidth: '750px' }}>
+    <Paper sx={{ display: 'flex', width: '100%', maxWidth: 600 }}>
       <Container
         sx={{ m: 2, p: 1, display: 'flex', flexDirection: 'column', gap: 2 }}
       >
-        <Typography variant="h6">{label}</Typography>
+        <Typography variant="h6" component="h2">
+          {label}
+        </Typography>
         <Button.Primary onClick={onClick}>{action}</Button.Primary>
       </Container>
     </Paper>

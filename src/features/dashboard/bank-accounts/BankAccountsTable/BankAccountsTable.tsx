@@ -4,7 +4,6 @@ import IbanCell from './IbanCell';
 import { BankAccount } from '@/mock-db/types';
 import { Currency, formatMoney } from '@/util/currency';
 import AddIcon from '@mui/icons-material/Add';
-import InfoOutlinedIcon from '@mui/icons-material/InfoOutlined';
 import Chip from '@mui/material/Chip';
 import IconButton from '@mui/material/IconButton';
 import Table from '@mui/material/Table';
@@ -26,21 +25,13 @@ const CURRENCY_CHIP_COLOR: Record<
 
 interface BankAccountsTableProps {
   bankAccounts: BankAccount[];
+  onNewTransfer: (fromAccount: BankAccount) => void;
 }
 
 export default function BankAccountsTable({
   bankAccounts,
+  onNewTransfer,
 }: BankAccountsTableProps) {
-  // TODO: Would open an account details page, displaying more data on the account and a filtered transactions list
-  const handleShowDetails = (account: BankAccount) => {
-    alert(`Account details: ${account.name}`);
-  };
-
-  // TODO: currently implemented only in the "Fund Transfers" card
-  const handleNewTransaction = (account: BankAccount) => {
-    alert(`New fund transfer: ${account.name}`);
-  };
-
   return (
     <TableContainer>
       <Table aria-label="Accounts">
@@ -71,22 +62,13 @@ export default function BankAccountsTable({
               </TableCell>
               {/* labels include the account name, so that screen readers can tell the rows apart */}
               <TableCell sx={{ whiteSpace: 'nowrap' }}>
-                <Tooltip title="Account details">
-                  <IconButton
-                    size="small"
-                    edge="start" // offsets the button padding, so the icon lines up with the header
-                    aria-label={`Account details for ${account.name}`}
-                    onClick={() => handleShowDetails(account)}
-                  >
-                    <InfoOutlinedIcon />
-                  </IconButton>
-                </Tooltip>
                 <Tooltip title="New fund transfer">
                   <IconButton
                     size="small"
+                    edge="start" // offsets the button padding, so the icon lines up with the header
                     color="primary"
                     aria-label={`New fund transfer from ${account.name}`}
-                    onClick={() => handleNewTransaction(account)}
+                    onClick={() => onNewTransfer(account)}
                   >
                     <AddIcon />
                   </IconButton>

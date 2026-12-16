@@ -1,12 +1,15 @@
 'use client';
 
 import { Loading } from '@/design-system/feedback/Loading';
+import type { BankAccount } from '@/mock-db/types';
 import { useGetCustomerBankAccounts } from '@/util/api/hooks';
 import Box from '@mui/material/Box';
 import Paper from '@mui/material/Paper';
 import Typography from '@mui/material/Typography';
+import { useState } from 'react';
 import CreateBankAccountDialog from './CreateBankAccountDialog';
 import BankAccountsTable from '@/features/dashboard/bank-accounts/BankAccountsTable';
+import CreateTransferDialog from '@/features/dashboard/fund-transfers/CreateTransferDialog';
 
 export default function BankAccountsCard() {
   const {
@@ -15,6 +18,7 @@ export default function BankAccountsCard() {
     isLoading,
     isSuccess,
   } = useGetCustomerBankAccounts();
+  const [transferFrom, setTransferFrom] = useState<BankAccount>();
 
   return (
     <Paper variant="outlined" sx={{ p: 3, minHeight: 440 }}>
@@ -44,8 +48,16 @@ export default function BankAccountsCard() {
       ) : isError ? (
         <Typography>Error fetching customer data</Typography>
       ) : (
-        <BankAccountsTable bankAccounts={bankAccounts} />
+        <BankAccountsTable
+          bankAccounts={bankAccounts}
+          onNewTransfer={setTransferFrom}
+        />
       )}
+      <CreateTransferDialog
+        open={transferFrom !== undefined}
+        fromAccount={transferFrom}
+        onClose={() => setTransferFrom(undefined)}
+      />
     </Paper>
   );
 }

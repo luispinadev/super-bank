@@ -20,6 +20,7 @@ While I have used LLM assistance to fix typos in this document, it was entirely 
 - all accounts are simple debit accounts
 - account creation and fund transfers take effect immediately and are saved to the mock database: there are no pending or approval states
 - expanded the schema a bit: Added `IBAN` and `name` fields to the bank accounts, and a `reference` field to fund transfers. Created a Customer table, which contains first and last name of the customer.
+- accounts cannot be created with zero balance
 
 ### Fund transfers
 
@@ -61,7 +62,7 @@ The main techs of note are:
 - Next.js: project framework and router
 - Material UI (and a sprinkling of CSS modules): styles
 - Playwright: E2E tests
-- jest + testing library for unit and compoennt tests
+- jest + testing library for unit and component tests
 - React 19 (turned the new compiler on, which should make it no longer required to manually memoize functions and removes most typical component-level performance concerns!)
 - TanStack Form + zod: form state and validation
 - TanStack Query: data fetching, shared cache and cache invalidation, behind small custom hooks (`src/util/api/hooks.ts`)
@@ -75,7 +76,7 @@ I have also not set up any CI in the GitHub repo.
 An LLM (Claude) was used primarily for these types of tasks:
 
 - generated the mock API (`app/api/` routes) and mock DB used to support the application. This was a fast way to have a functional mock REST API to run the app against, with local persistence
-- generated most test code, both E2E and component tests: while I would have appreciated spending some time working on tests as a matter of personal development (particularly Playwright), the limited time I have available to do this exercise made me decide to go this route: I acted in this case as a code reviewer for the test code, and later on adjusted tests as I made some changes to the code / fixed bugs. In general, I find test code generation and maintenance a very useful use case for LLM usage in the software devleopment lifecycle.
+- generated most test code, both E2E and component tests: while I would have appreciated spending some time working on tests as a matter of personal development (particularly Playwright), the limited time I have available to do this exercise made me decide to go this route: I acted in this case as a code reviewer for the test code, and later on adjusted tests as I made some changes to the code / fixed bugs. In general, I find test code generation and maintenance a very useful use case for LLM usage in the software development lifecycle.
 - small assists here and there, and a lot of rubber ducking and saving me time I would otherwise have spent digging into the Material UI and Next.js docs.
 - a couple last minute refactors on code that I found subpar when reviewing my solution, but would not otherwise have had enough time available to work on.
 
@@ -120,7 +121,6 @@ Unit/component-level tests are co-located; E2E test suites (Playwright) are plac
 - Remove imports of types from "mockDb": we often need to typecast string->Currency, proper API typings or some other form of shared schema would be used real life rather than this solution.
 - Error boundaries / fallback UI or similar when data fetching fails
 - would have been great to have sort/filter features, even though typically in this type of app, these would mostly be done on the BE
-- individual "account details" and "new fund transfer" actions in the individual bank account rows: currently just a dummy alert message
 - properly work on the E2E test suites and integrate them into CI
 - improve UX for fund transfer creation, e.g. allow the user to repeat a previous transfer, schedule transfers, have an address book, etc.
 - bank account detail page, with the account's fund transfers listed as well as more account information, option to delete bank account, etc.

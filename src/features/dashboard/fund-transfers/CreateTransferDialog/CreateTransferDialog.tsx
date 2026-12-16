@@ -1,94 +1,72 @@
 'use client';
 
-import Button from '@/design-system/input/Button';
+import type { BankAccount } from '@/mock-db/types';
 import { useGetCustomerBankAccounts } from '@/util/api/hooks';
-import { useAuthSession } from '@/util/auth';
-import AddIcon from '@mui/icons-material/Add';
 import Alert from '@mui/material/Alert';
 import Dialog from '@mui/material/Dialog';
 import DialogTitle from '@mui/material/DialogTitle';
 import Snackbar from '@mui/material/Snackbar';
 import { useState } from 'react';
-import SelectAccountStep from './SelectAccountStep';
-import TransferDetailsStep from './TransferDetailsStep';
+import TransferSteps from './TransferSteps';
 
-export default function CreateTransferDialog() {
-  const { userId } = useAuthSession();
-  const {
-    data: bankAccounts = [],
-    isError: hasAccountsError,
-    isSuccess: accountsLoaded,
-    refetch: refetchAccounts,
-  } = useGetCustomerBankAccounts();
-  const [dialogVisible, setDialogVisible] = useState(false);
+interface CreateTransferDialogProps {
+  /** Account to transfer from. When set, the dialog starts at step 2 */
+  fromAccount?: BankAccount;
+  onClose: () => void;
+  open: boolean;
+}
+
+export default function CreateTransferDialog({
+  fromAccount,
+  onClose,
+  open,
+}: CreateTransferDialogProps) {
+  const { refetch: refetchAccounts } = useGetCustomerBankAccounts();
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [fromAccountIban, setFromAccountIban] = useState('');
-  const [isAccountConfirmed, setIsAccountConfirmed] = useState(false);
-  const fromAccount = bankAccounts.find(({ iban }) => iban === fromAccountIban);
+  const [openCount, setOpenCount] = useState(0);
 
   // NOTE: (maintenance) the boilerplate for Snackbar usage (in this case toggled by `SuccessVisible`) would go into the "design-systen/feedback" folder
   // to avoid this verbose implementation and the code duplication
   const [successVisible, setSuccessVisible] = useState(false);
 
   const handleCreated = () => {
-    setDialogVisible(false);
+    onClose();
     setSuccessVisible(true);
   };
 
-  const handleClickOpen = () => {
-    // reset here rather than on close, so the dialog doesn't visibly jump to step 1 during the exit transition
-    setFromAccountIban('');
-    setIsAccountConfirmed(false);
+  // reset here rather than on close, so the dialog doesn't visibly change during the exit transition
+  const handleEnter = () => {
+    setOpenCount((count) => count + 1);
     setIsSubmitting(false);
     setSuccessVisible(false);
     // the cached accounts and balances may be outdated, e.g. after a transfer from someone else
     refetchAccounts();
-    setDialogVisible(true);
   };
 
   const handleClose = () => {
     if (isSubmitting) return;
-    setDialogVisible(false);
+    onClose();
   };
 
   return (
     <>
-      <Button.Primary
-        startIcon={<AddIcon />}
-        disabled={!userId}
-        onClick={handleClickOpen}
-      >
-        Create transfer
-      </Button.Primary>
       <Dialog
-        open={dialogVisible}
+        open={open}
         onClose={handleClose}
         fullWidth
         maxWidth="xs"
         aria-labelledby="create-transfer-title"
+        slotProps={{ transition: { onEnter: handleEnter } }}
       >
         <DialogTitle id="create-transfer-title">Transfer funds</DialogTitle>
-        {isAccountConfirmed && fromAccount ? (
-          <TransferDetailsStep
-            bankAccounts={bankAccounts}
-            fromAccount={fromAccount}
-            isSubmitting={isSubmitting}
-            onBack={() => setIsAccountConfirmed(false)}
-            onCancel={handleClose}
-            onCreated={handleCreated}
-            setIsSubmitting={setIsSubmitting}
-          />
-        ) : (
-          <SelectAccountStep
-            accountsLoaded={accountsLoaded}
-            bankAccounts={bankAccounts}
-            hasError={hasAccountsError}
-            onCancel={handleClose}
-            onConfirm={() => setIsAccountConfirmed(true)}
-            onSelect={setFromAccountIban}
-            selectedAccount={fromAccount}
-          />
-        )}
+        <TransferSteps
+          key={openCount} // every transfer starts with a clean state
+          initialFromAccount={fromAccount}
+          isSubmitting={isSubmitting}
+          onCancel={handleClose}
+          onCreated={handleCreated}
+          setIsSubmitting={setIsSubmitting}
+        />
       </Dialog>
       <Snackbar
         open={successVisible}
