@@ -6,4 +6,5 @@
 .logo {
   height: auto;
   width: auto;
+  min-width: 0; /* shrink on small screens, to leave room for the actions */
 }

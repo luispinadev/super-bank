@@ -1,11 +1,11 @@
 import AppBar from '@mui/material/AppBar';
-import Button from '@mui/material/Button';
 import Image from 'next/image';
 import styles from './topBar.module.css';
 import Toolbar from '@mui/material/Toolbar';
 import Box from '@mui/material/Box';
 
 interface TopBarProps {
+  /** actions, displayed at the end of the bar */
   children?: React.ReactNode;
 }
 
@@ -21,8 +21,9 @@ export default function TopBar({ children }: TopBarProps) {
           height={56}
           loading="eager"
         />
-        {/* <Box sx={{ flexGrow: 1 }}>{children}</Box>
-        <Button color="inherit">Login</Button> */}
+        {/* pushes the actions to the end of the bar */}
+        <Box sx={{ flexGrow: 1 }} />
+        {children}
       </Toolbar>
     </AppBar>
   );

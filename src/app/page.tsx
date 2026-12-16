@@ -2,6 +2,7 @@ import LoginForm from '@/features/app-entrypoint/login/LoginForm';
 import { CreateAccountCard } from '@/features/app-entrypoint/user-account-creation';
 import { PageSection } from '@/design-system/layout/PageSection';
 import TopBar from '@/design-system/navigation/TopBar/TopBar';
+import LogoutButton from '@/features/auth/LogoutButton';
 import Box from '@mui/material/Box';
 import Stack from '@mui/material/Stack';
 
@@ -12,7 +13,9 @@ import Stack from '@mui/material/Stack';
 export default function Home() {
   return (
     <Box>
-      <TopBar />
+      <TopBar>
+        <LogoutButton />
+      </TopBar>
       <PageSection>
         <Stack spacing={4} sx={{ mx: 10 }}>
           <LoginForm />
