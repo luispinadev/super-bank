@@ -1,5 +1,6 @@
 'use client';
 
+import IbanCell from './IbanCell';
 import { BankAccount } from '@/lib/mock-db/types';
 import { Currency, formatMoney } from '@/util/currency';
 import AddIcon from '@mui/icons-material/Add';
@@ -56,7 +57,7 @@ export default function BankAccountsTable({
           {bankAccounts.map((account) => (
             <TableRow key={account.id}>
               <TableCell>{account.name}</TableCell>
-              <TableCell>{account.iban}</TableCell>
+              <IbanCell account={account} />
               <TableCell>
                 {formatMoney(account.balance, account.currency as Currency)}
               </TableCell>

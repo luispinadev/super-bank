@@ -41,6 +41,7 @@ export default function TransfersTable({
             <TableCell>Date</TableCell>
             <TableCell>From</TableCell>
             <TableCell>To</TableCell>
+            <TableCell>Reference</TableCell>
             <TableCell align="right">Amount</TableCell>
           </TableRow>
         </TableHead>
@@ -56,7 +57,7 @@ export default function TransfersTable({
               </TableCell>
               <TableCell>
                 {getAccountName(transaction.destinationAccount) ?? (
-                  // IBANs have no spaces: let them wrap, but not below a readable width
+                  // Style to accomodate IBAN
                   <Box
                     component="span"
                     sx={{
@@ -69,6 +70,9 @@ export default function TransfersTable({
                       `Account ${transaction.destinationAccount}`}
                   </Box>
                 )}
+              </TableCell>
+              <TableCell sx={{ minWidth: 88, overflowWrap: 'anywhere' }}>
+                {transaction.reference}
               </TableCell>
               <TableCell align="right">
                 {formatMoney(

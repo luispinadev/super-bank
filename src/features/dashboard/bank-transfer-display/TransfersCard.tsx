@@ -6,7 +6,7 @@ import { useGetCustomerTransactions } from '@/util/api/hooks';
 import Box from '@mui/material/Box';
 import Paper from '@mui/material/Paper';
 import Typography from '@mui/material/Typography';
-import CreateTransactionDialog from './CreateTransactionDialog';
+import CreateTransactionDialog from './CreateTransferDialog';
 import TransfersTable from './TransfersTable';
 
 const LATEST_COUNT = 5;
@@ -21,7 +21,7 @@ export default function TransfersCard() {
     transactions,
   } = useGetCustomerTransactions();
 
-  // TODO: open the "see all" dialog
+  // TODO: open the "see all" dialog or display full list in table + add filtering options
   const handleSeeAll = () => {
     alert('See all transactions');
   };

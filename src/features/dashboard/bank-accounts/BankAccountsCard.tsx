@@ -1,8 +1,9 @@
 'use client';
 
 import { Loading } from '@/design-system/feedback/Loading';
-import BankAccountsTable from '@/features/user-dashboard/bank-accounts/BankAccountsTable';
+import BankAccountsTable from '@/features/dashboard/bank-accounts/BankAccountsTable';
 import {
+  notifyBalancesChanged,
   useGetCustomerBankAccounts,
   useOnBalancesChanged,
 } from '@/util/api/hooks';
@@ -34,7 +35,7 @@ export default function BankAccountsCard() {
             Balances by account and currency
           </Typography>
         </Box>
-        <CreateBankAccountDialog onSuccess={refetch} />
+        <CreateBankAccountDialog onSuccess={notifyBalancesChanged} />
       </Box>
       {isLoading ? (
         <Loading />

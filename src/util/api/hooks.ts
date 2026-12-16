@@ -2,6 +2,7 @@ import { BankAccount, Customer, Transaction } from '@/lib/mock-db/types';
 import {
   getBankAccounts,
   getCustomers,
+  getCustomerByUserId,
   getTransactions,
 } from '@/util/api/crud';
 import { useAuthSession } from '@/util/auth';
@@ -41,6 +42,65 @@ export function useGetCustomers() {
     hasError,
     isLoading,
     lazyGetCustomers,
+  };
+}
+
+export function useGetCustomerInfo() {
+  const [isLoading, setIsLoading] = useState(false);
+  const [accountDataLoaded, setAccountDataLoaded] = useState(false);
+  const [hasError, setHasError] = useState(false);
+  const [customerInfo, setCustomerInfo] = useState<Customer | undefined>(
+    undefined,
+  );
+  const { userId } = useAuthSession();
+
+  useEffect(() => {
+    // ensure that user session is available
+    if (!userId) {
+      return;
+    }
+
+    const loadCustomerInfo = async () => {
+      setIsLoading(true);
+      setHasError(false);
+      try {
+        const result = await getCustomerByUserId(userId);
+        if (!result[0]) {
+          throw 'Customer info not found';
+        }
+        setCustomerInfo(result[0]);
+        setAccountDataLoaded(true);
+      } catch {
+        setHasError(true);
+        setAccountDataLoaded(false);
+      } finally {
+        setIsLoading(false);
+      }
+
+      return () => {
+        // TODO: here we would abort the call if in flight
+      };
+    };
+
+    if (!hasError && !isLoading && !accountDataLoaded) {
+      loadCustomerInfo();
+    }
+
+    // here we could also have some retry logic in case of HasError
+  }, [accountDataLoaded, hasError, isLoading, userId]);
+
+  /** mark the current data as stale, so that the effect above loads it again */
+  const refetch = () => {
+    setHasError(false);
+    setAccountDataLoaded(false);
+  };
+
+  return {
+    accountDataLoaded,
+    customerInfo,
+    hasError,
+    isLoading,
+    refetch,
   };
 }
 
@@ -163,7 +223,7 @@ export function useGetCustomerTransactions() {
  */
 const balanceListeners = new Set<() => void>();
 
-/** to be called after an operation that changes the balance of any account */
+/** to be called after an operation that creates an account or changes the balance of any account */
 export function notifyBalancesChanged() {
   balanceListeners.forEach((listener) => listener());
 }

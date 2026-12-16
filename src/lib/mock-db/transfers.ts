@@ -11,6 +11,8 @@ export type TransferRequest = TransferDestination & {
   originAccount: Id;
   /** in the currency of the origin account */
   amount: number;
+  /** free text, defaults to '' */
+  reference?: string;
 };
 
 export class TransferError extends Error {
@@ -40,7 +42,7 @@ const findDestination = (accounts: BankAccount[], request: TransferRequest) => {
  */
 export function createTransfer(request: TransferRequest): Promise<Transaction> {
   return mutate((db) => {
-    const { originAccount, amount } = request;
+    const { originAccount, amount, reference = '' } = request;
     const origin = db.accounts.find(({ id }) => id === originAccount);
     if (!origin) throw new TransferError(422, 'Unknown origin account');
 
@@ -72,6 +74,7 @@ export function createTransfer(request: TransferRequest): Promise<Transaction> {
       date: new Date().toISOString(),
       amount,
       currency: origin.currency,
+      reference,
     };
     db.transactions.push(transaction);
     return transaction;

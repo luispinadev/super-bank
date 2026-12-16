@@ -1,13 +1,12 @@
 'use client';
 
+import CurrencyConversionWidget from '@/features/dashboard/bank-transfer-display/CurrencyConversionWidget';
 import type { BankAccount } from '@/lib/mock-db/types';
 import { ApiError, createTransfer } from '@/util/api/crud';
 import { formatMoney, getExampleRate, type Currency } from '@/util/currency';
 import MenuItem from '@mui/material/MenuItem';
-import Paper from '@mui/material/Paper';
 import Stack from '@mui/material/Stack';
 import TextField from '@mui/material/TextField';
-import Typography from '@mui/material/Typography';
 import { useForm } from '@tanstack/react-form';
 import * as React from 'react';
 import { z } from 'zod';
@@ -34,6 +33,7 @@ interface TransferFundsValues {
   toAccountId: string; // or EXTERNAL_ACCOUNT
   toIban: string; // only used for external accounts
   amount: number;
+  reference: string; // optional
 }
 
 const defaultValues: TransferFundsValues = {
@@ -42,6 +42,7 @@ const defaultValues: TransferFundsValues = {
   toIban: '',
   // NaN = empty number input; fails the schema with the "required" message
   amount: NaN,
+  reference: '',
 };
 
 const findAccount = (bankAccounts: BankAccount[], id: string) =>
@@ -61,6 +62,7 @@ const createTransferFundsSchema = (bankAccounts: BankAccount[]) =>
         .number({ error: 'Amount is required' })
         .positive('Amount must be greater than 0')
         .multipleOf(0.01, 'Amount can have at most 2 decimals'),
+      reference: z.string(),
     })
     .refine(
       ({ fromAccountId, toAccountId }) =>
@@ -125,6 +127,7 @@ export const useTransferFundsFormState = ({
         await createTransfer({
           originAccount: fromAccount.id,
           amount: value.amount,
+          reference: value.reference.trim(),
           ...(value.toAccountId === EXTERNAL_ACCOUNT
             ? { destinationIban: removeSpaces(value.toIban) }
             : { destinationAccount: Number(value.toAccountId) }),
@@ -282,37 +285,36 @@ export default function TransferFundsForm({
                   }}
                 </form.Field>
 
-                {rate !== undefined && toCurrency && amount > 0 && (
-                  <Paper
-                    variant="outlined"
-                    sx={{
-                      p: 2,
-                      bgcolor: 'grey.100',
-                      borderColor: 'transparent',
-                    }}
-                  >
-                    <Typography variant="body2" color="text.secondary">
-                      Estimated recipient gets
-                    </Typography>
-                    <Typography
-                      variant="h5"
-                      component="p"
-                      sx={{ fontWeight: 700 }}
-                    >
-                      {formatMoney(amount * rate, toCurrency)}
-                    </Typography>
-                    {fromCurrency !== toCurrency && (
-                      <Typography variant="body2" color="text.secondary">
-                        1 {fromCurrency} = {Number(rate.toFixed(4))}{' '}
-                        {toCurrency} · Example rate
-                      </Typography>
-                    )}
-                  </Paper>
-                )}
+                {rate !== undefined &&
+                  toCurrency &&
+                  fromCurrency &&
+                  amount > 0 && (
+                    <CurrencyConversionWidget
+                      fromCurrency={fromCurrency}
+                      toCurrency={toCurrency}
+                      rate={rate}
+                      amount={amount}
+                    />
+                  )}
               </>
             );
           }}
         </form.Subscribe>
+
+        <form.Field name="reference">
+          {(field) => (
+            <TextField
+              id={field.name}
+              name={field.name}
+              label="Reference (optional)"
+              fullWidth
+              autoComplete="off"
+              value={field.state.value}
+              onChange={(e) => field.handleChange(e.target.value)}
+              onBlur={field.handleBlur}
+            />
+          )}
+        </form.Field>
       </Stack>
     </form>
   );

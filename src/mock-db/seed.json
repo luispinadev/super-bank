@@ -40,7 +40,8 @@
       "destinationAccount": 2,
       "date": "2026-11-28T10:00:00.000Z",
       "amount": 500,
-      "currency": "EUR"
+      "currency": "EUR",
+      "reference": "Holiday savings"
     },
     {
       "id": 2,
@@ -48,7 +49,8 @@
       "destinationAccount": 1,
       "date": "2026-12-01T16:45:00.000Z",
       "amount": 120,
-      "currency": "GBP"
+      "currency": "GBP",
+      "reference": "Dinner"
     },
     {
       "id": 3,
@@ -56,7 +58,8 @@
       "destinationAccount": 3,
       "date": "2026-12-10T08:15:00.000Z",
       "amount": 75.5,
-      "currency": "USD"
+      "currency": "USD",
+      "reference": ""
     }
   ]
 }

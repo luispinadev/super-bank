@@ -28,6 +28,7 @@ export interface Transaction {
   date: string; // ISO date string
   amount: number;
   currency: string;
+  reference: string; // free text, '' = none
   // not stored: added when listing, to identify accounts of other customers
   destinationIban?: string;
 }

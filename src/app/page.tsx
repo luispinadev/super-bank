@@ -1,4 +1,4 @@
-import LoginForm from '@/features/app-entrypoint/LoginForm';
+import LoginForm from '@/features/app-entrypoint/login/LoginForm';
 import { CreateAccountCard } from '@/features/app-entrypoint/user-account-creation';
 import { PageSection } from '@/design-system/layout/PageSection';
 import TopBar from '@/design-system/navigation/TopBar/TopBar';

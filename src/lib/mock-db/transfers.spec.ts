@@ -29,13 +29,31 @@ describe('createTransfer', () => {
       originAccount: 1, // EUR
       destinationAccount: 2, // USD
       amount: 100,
+      reference: 'Rent',
     });
 
     expect(await balances()).toEqual([12400.5, 3308.7, 870.25]);
-    expect(transaction).toMatchObject({ id: 4, amount: 100, currency: 'EUR' });
+    expect(transaction).toMatchObject({
+      id: 4,
+      amount: 100,
+      currency: 'EUR',
+      reference: 'Rent',
+    });
     expect((await list('transactions')).at(-1)).toEqual({
       ...transaction,
       destinationIban: 'DK3200400440116244',
+    });
+  });
+
+  it('defaults the reference to an empty string', async () => {
+    const { create, createTransfer, list } = await load();
+    const transfer = { originAccount: 1, destinationAccount: 2, amount: 1 };
+    expect((await createTransfer(transfer)).reference).toBe('');
+
+    // also for records stored without it
+    await create('transactions', transfer);
+    expect((await list('transactions')).at(-1)).toMatchObject({
+      reference: '',
     });
   });
 

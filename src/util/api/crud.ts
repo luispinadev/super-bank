@@ -57,14 +57,15 @@ function randomIban(): string {
 
 /*
  * API OPERATIONS:
- * TODO: colocate with components? organize by domain
+ * TODO: organize by domain as code grows
  */
 
-/**
- * List all customers (the personal data of each user account)
- */
 export function getCustomers() {
   return getJson<Customer[]>('customers');
+}
+
+export function getCustomerByUserId(userId: string) {
+  return getJson<Customer[]>(`customers?userId=${userId}`);
 }
 
 export function getBankAccounts(ownerId: string) {
@@ -128,6 +129,7 @@ export async function createBankAccount(values: {
 /**
  * Transfer money from an account of the user to another account, identified by
  * its id or, for external accounts, its IBAN. The amount is in the currency of the origin account.
+ * The reference is optional, and stored as an empty string if not provided.
  * Throws an ApiError with status 404 if the destination account doesn't exist
  */
 export async function createTransfer(values: TransferRequest) {

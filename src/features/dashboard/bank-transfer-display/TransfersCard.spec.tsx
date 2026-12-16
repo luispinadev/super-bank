@@ -35,6 +35,7 @@ const transaction = (
   date: `2026-12-${String(day).padStart(2, '0')}T12:00:00.000Z`,
   amount: id * 10,
   currency: 'EUR',
+  reference: `Ref ${id}`,
   destinationIban: `DK${String(destinationAccount).padStart(16, '0')}`,
 });
 
@@ -123,11 +124,11 @@ describe('TransfersCard', () => {
 
     await screen.findByRole('table', { name: 'Latest transactions' });
     expect(rowTexts()).toEqual([
-      ['Dec 6', 'Account 7', 'Savings', '€30.00'],
-      ['Dec 5', 'Travel', 'Savings', '€50.00'],
-      ['Dec 4', 'Savings', EXTERNAL_IBAN, '€40.00'],
-      ['Dec 3', 'Savings', 'Travel', '€60.00'],
-      ['Dec 2', 'Savings', 'Travel', '€20.00'],
+      ['Dec 6', 'Account 7', 'Savings', 'Ref 3', '€30.00'],
+      ['Dec 5', 'Travel', 'Savings', 'Ref 5', '€50.00'],
+      ['Dec 4', 'Savings', EXTERNAL_IBAN, 'Ref 4', '€40.00'],
+      ['Dec 3', 'Savings', 'Travel', 'Ref 6', '€60.00'],
+      ['Dec 2', 'Savings', 'Travel', 'Ref 2', '€20.00'],
     ]);
   });
 
@@ -147,15 +148,13 @@ describe('TransfersCard', () => {
   });
 });
 
-describe('CreateTransactionDialog', () => {
+describe('CreateTransferDialog', () => {
   // Rendered through the card, to cover the refresh of the list as well
   async function openDialog() {
     const user = userEvent.setup();
     renderCard();
     await screen.findByText('No transactions');
-    await user.click(
-      screen.getByRole('button', { name: /create transaction/i }),
-    );
+    await user.click(screen.getByRole('button', { name: /create transfer/i }));
     const dialog = within(
       screen.getByRole('dialog', { name: /transfer funds/i }),
     );
@@ -174,8 +173,9 @@ describe('CreateTransactionDialog', () => {
   }
 
   it('makes the transfer, closes with a success message and refreshes the list', async () => {
-    const { dialog, submit, fillValidForm } = await openDialog();
+    const { user, dialog, submit, fillValidForm } = await openDialog();
     await fillValidForm();
+    await user.type(dialog.getByLabelText(/reference/i), 'Rent');
 
     expect(dialog.getByLabelText(/amount \(EUR\)/i)).toHaveValue(100);
     expect(dialog.getByText('$108.70')).toBeVisible();
@@ -184,6 +184,7 @@ describe('CreateTransactionDialog', () => {
     await submit();
     await waitForElementToBeRemoved(() => screen.queryByRole('dialog'));
     expect(await screen.findByRole('cell', { name: '€100.00' })).toBeVisible();
+    expect(screen.getByRole('cell', { name: 'Rent' })).toBeVisible();
     expect(screen.getByRole('alert')).toHaveTextContent('Transfer completed');
 
     expect(postCalls()).toHaveLength(1);
@@ -193,6 +194,7 @@ describe('CreateTransactionDialog', () => {
       originAccount: 1,
       destinationAccount: 2,
       amount: 100,
+      reference: 'Rent',
     });
   });
 
@@ -274,6 +276,7 @@ describe('CreateTransactionDialog', () => {
       originAccount: 1,
       destinationIban: EXTERNAL_IBAN,
       amount: 100,
+      reference: '', // optional, left empty
     });
   });
 
@@ -316,9 +319,7 @@ describe('CreateTransactionDialog', () => {
     await waitForElementToBeRemoved(() => screen.queryByRole('dialog'));
 
     accounts = [account(3, 'Holiday', 'GBP', 10)];
-    await user.click(
-      screen.getByRole('button', { name: /create transaction/i }),
-    );
+    await user.click(screen.getByRole('button', { name: /create transfer/i }));
     await user.click(
       await screen.findByRole('combobox', { name: /to account/i }),
     );
@@ -329,7 +330,7 @@ describe('CreateTransactionDialog', () => {
     localStorage.clear();
     renderCard();
     expect(
-      screen.getByRole('button', { name: /create transaction/i }),
+      screen.getByRole('button', { name: /create transfer/i }),
     ).toBeDisabled();
   });
 });

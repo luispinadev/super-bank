@@ -27,7 +27,10 @@ async function writeDb(db: Db): Promise<void> {
 
 export async function readDb(): Promise<Db> {
   try {
-    return JSON.parse(await readFile(DB_PATH, 'utf8')) as Db;
+    const db = JSON.parse(await readFile(DB_PATH, 'utf8')) as Db;
+    // optional when creating, and missing in files written before the field existed
+    for (const transaction of db.transactions) transaction.reference ??= '';
+    return db;
   } catch (err) {
     if ((err as NodeJS.ErrnoException).code !== 'ENOENT') throw err;
     const db = clone(seed) as Db;

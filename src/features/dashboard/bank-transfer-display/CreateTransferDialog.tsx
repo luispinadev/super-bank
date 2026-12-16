@@ -21,13 +21,13 @@ import TransferFundsForm, {
   useTransferFundsFormState,
 } from './TransferFundsForm';
 
-interface CreateTransactionDialogProps {
+interface CreateTransferDialogProps {
   onSuccess: () => void;
 }
 
-export default function CreateTransactionDialog({
+export default function CreateTransferDialog({
   onSuccess,
-}: CreateTransactionDialogProps) {
+}: CreateTransferDialogProps) {
   const { userId } = useAuthSession();
   const {
     accountDataLoaded,
@@ -81,16 +81,16 @@ export default function CreateTransactionDialog({
         disabled={!userId}
         onClick={handleClickOpen}
       >
-        Create transaction
+        Create transfer
       </Button.Primary>
       <Dialog
         open={dialogVisible}
         onClose={handleClose}
         fullWidth
         maxWidth="xs"
-        aria-labelledby="create-transaction-title"
+        aria-labelledby="create-transfer-title"
       >
-        <DialogTitle id="create-transaction-title">Transfer funds</DialogTitle>
+        <DialogTitle id="create-transfer-title">Transfer funds</DialogTitle>
         {/* The keys keep React from reusing the DOM buttons between both views: "Try again"
             would turn into the submit button during its own click, and submit the form */}
         {errorMessage ? (

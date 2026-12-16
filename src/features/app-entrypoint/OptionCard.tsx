@@ -17,7 +17,7 @@ export default function OptionCard({
   onClick,
 }: OptionCardProps) {
   return (
-    <Paper component="section" sx={{ display: 'flex' }}>
+    <Paper sx={{ display: 'flex', maxWidth: '750px' }}>
       <Container
         sx={{ m: 2, p: 1, display: 'flex', flexDirection: 'column', gap: 2 }}
       >
