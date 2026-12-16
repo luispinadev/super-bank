@@ -34,7 +34,7 @@ describe('createTransfer', () => {
 
     expect(await balances()).toEqual([12400.5, 3308.7, 870.25]);
     expect(transaction).toMatchObject({
-      id: 4,
+      id: 8,
       amount: 100,
       currency: 'EUR',
       reference: 'Rent',

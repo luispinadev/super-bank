@@ -1,7 +1,6 @@
 'use client';
 
 import { Loading } from '@/design-system/feedback/Loading';
-import BankAccountsTable from '@/features/dashboard/bank-accounts/BankAccountsTable';
 import {
   notifyBalancesChanged,
   useGetCustomerBankAccounts,
@@ -11,6 +10,7 @@ import Box from '@mui/material/Box';
 import Paper from '@mui/material/Paper';
 import Typography from '@mui/material/Typography';
 import CreateBankAccountDialog from './CreateBankAccountDialog';
+import BankAccountsTable from '@/features/dashboard/bank-accounts/BankAccountsTable';
 
 export default function BankAccountsCard() {
   const { isLoading, accountDataLoaded, bankAccounts, hasError, refetch } =

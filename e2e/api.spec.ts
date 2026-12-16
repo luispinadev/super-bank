@@ -39,7 +39,7 @@ test('create, read, patch, put and delete a transaction', async ({
   });
   expect(created.status()).toBe(201);
   const { id } = await created.json();
-  expect(id).toBe(4);
+  expect(id).toBe(8);
 
   const fetched = await request.get(`/api/transactions/${id}`);
   expect((await fetched.json()).amount).toBe(42);

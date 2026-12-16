@@ -60,6 +60,42 @@
       "amount": 75.5,
       "currency": "USD",
       "reference": ""
+    },
+    {
+      "id": 4,
+      "originAccount": 1,
+      "destinationAccount": 2,
+      "date": "2026-12-11T09:20:00.000Z",
+      "amount": 250,
+      "currency": "EUR",
+      "reference": "Flight tickets"
+    },
+    {
+      "id": 5,
+      "originAccount": 2,
+      "destinationAccount": 1,
+      "date": "2026-12-12T13:40:00.000Z",
+      "amount": 60,
+      "currency": "USD",
+      "reference": "Refund"
+    },
+    {
+      "id": 6,
+      "originAccount": 1,
+      "destinationAccount": 2,
+      "date": "2026-12-13T18:05:00.000Z",
+      "amount": 180.75,
+      "currency": "EUR",
+      "reference": "Hotel"
+    },
+    {
+      "id": 7,
+      "originAccount": 2,
+      "destinationAccount": 1,
+      "date": "2026-12-15T07:30:00.000Z",
+      "amount": 35,
+      "currency": "USD",
+      "reference": ""
     }
   ]
 }

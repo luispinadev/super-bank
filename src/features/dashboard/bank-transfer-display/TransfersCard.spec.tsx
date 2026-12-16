@@ -45,7 +45,6 @@ let transactions: Transaction[];
 let failing: 'none' | 'get' | 'post';
 const EXTERNAL_IBAN = 'DK0000000000000007';
 const fetchMock = jest.fn();
-const alertMock = jest.fn();
 
 beforeEach(() => {
   localStorage.clear();
@@ -56,7 +55,6 @@ beforeEach(() => {
   ];
   transactions = [];
   failing = 'none';
-  window.alert = alertMock;
   fetchMock.mockReset();
   fetchMock.mockImplementation(async (url: string, init?: RequestInit) => {
     const ok = (body: unknown) => ({ ok: true, json: async () => body });
@@ -132,13 +130,33 @@ describe('TransfersCard', () => {
     ]);
   });
 
-  // TODO: replace the alert check once the dialog exists
-  it('offers to see all transactions', async () => {
-    transactions = [transaction(1, 1, 2, 1)];
+  it('toggles between the latest 5 and all transactions', async () => {
+    transactions = [1, 2, 3, 4, 5, 6, 7].map((n) => transaction(n, 1, 2, n));
     const user = userEvent.setup();
     renderCard();
-    await user.click(await screen.findByRole('button', { name: /see all/i }));
-    expect(alertMock).toHaveBeenCalledWith('See all transactions');
+    const references = () => rowTexts().map((cells) => cells[3]);
+    const latest = ['Ref 7', 'Ref 6', 'Ref 5', 'Ref 4', 'Ref 3'];
+
+    const seeAll = await screen.findByRole('button', { name: /see all/i });
+    expect(references()).toEqual(latest);
+
+    await user.click(seeAll);
+    expect(references()).toEqual([...latest, 'Ref 2', 'Ref 1']);
+    expect(screen.queryByRole('button', { name: /see all/i })).toBeNull();
+
+    await user.click(screen.getByRole('button', { name: /show less/i }));
+    expect(references()).toEqual(latest);
+    expect(screen.getByRole('button', { name: /see all/i })).toBeVisible();
+  });
+
+  it('has no toggle when there are only 5 transactions', async () => {
+    transactions = [1, 2, 3, 4, 5].map((n) => transaction(n, 1, 2, n));
+    renderCard();
+    await screen.findByRole('table', { name: 'Latest transactions' });
+    expect(rowTexts()).toHaveLength(5);
+    expect(
+      screen.queryByRole('button', { name: /see all|show less/i }),
+    ).toBeNull();
   });
 
   it('shows an error when the transactions cannot be loaded', async () => {

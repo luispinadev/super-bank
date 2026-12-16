@@ -8,6 +8,7 @@ import Paper from '@mui/material/Paper';
 import Typography from '@mui/material/Typography';
 import CreateTransactionDialog from './CreateTransferDialog';
 import TransfersTable from './TransfersTable';
+import { useState } from 'react';
 
 const LATEST_COUNT = 5;
 
@@ -21,17 +22,20 @@ export default function TransfersCard() {
     transactions,
   } = useGetCustomerTransactions();
 
-  // TODO: open the "see all" dialog or display full list in table + add filtering options
-  const handleSeeAll = () => {
-    alert('See all transactions');
+  const [showAll, setShowAll] = useState(false);
+  const handleToggleShowAll = () => {
+    setShowAll(!showAll);
   };
+  const transactionTableRows = showAll
+    ? transactions
+    : transactions.slice(0, LATEST_COUNT);
 
   return (
     <Paper variant="outlined" sx={{ p: 3, minHeight: 440 }}>
       <Box
         sx={{
           display: 'flex',
-          flexWrap: 'wrap', // the button goes below the title when the card is narrow
+          flexWrap: 'wrap',
           justifyContent: 'space-between',
           alignItems: 'center',
           columnGap: 2,
@@ -57,16 +61,20 @@ export default function TransfersCard() {
       ) : transactionDataLoaded ? (
         <>
           <TransfersTable
-            transactions={transactions.slice(0, LATEST_COUNT)}
+            transactions={transactionTableRows}
             bankAccounts={bankAccounts}
           />
-          <Button.Neutral
-            aria-label="See all transactions"
-            onClick={handleSeeAll}
-            sx={{ mt: 1 }}
-          >
-            See all
-          </Button.Neutral>
+          {transactions.length > LATEST_COUNT && (
+            <Button.Neutral
+              aria-label={
+                showAll ? 'Show less transactions' : 'See all transactions'
+              }
+              onClick={handleToggleShowAll}
+              sx={{ mt: 1 }}
+            >
+              {showAll ? 'Show less' : 'See all'}
+            </Button.Neutral>
+          )}
         </>
       ) : null}
     </Paper>
