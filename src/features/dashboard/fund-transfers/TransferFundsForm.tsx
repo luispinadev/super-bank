@@ -139,9 +139,10 @@ export const useTransferFundsFormState = ({
             ? 'We could not find the destination account. Check the IBAN and try again.'
             : 'The transfer could not be completed.',
         );
-      } finally {
         setIsSubmitting(false);
       }
+      // not reset on success: the dialog stays clickable while it closes, and a
+      // double click would submit again. It is reset when the dialog opens
     },
   });
   return form;

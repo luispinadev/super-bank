@@ -63,9 +63,10 @@ export const useCreateBankAccountFormState = ({
       } catch {
         // NOTE: real world, we would process error and display different messages (or even have different UI state) depending on the specific error
         setHasError(true);
-      } finally {
         setIsSubmitting(false);
       }
+      // not reset on success: the dialog stays clickable while it closes, and a
+      // double click would submit again. It is reset when the dialog opens
     },
   });
   return form;

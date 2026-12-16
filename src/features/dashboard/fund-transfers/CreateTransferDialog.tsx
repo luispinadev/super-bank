@@ -60,6 +60,7 @@ export default function CreateTransferDialog({
   const handleClickOpen = () => {
     // reset here rather than on close, so the form doesn't visibly clear during the exit transition
     transferFundsForm.reset();
+    setIsSubmitting(false);
     setErrorMessage(undefined);
     setSuccessVisible(false);
     // accounts may have been created since the last load

@@ -26,7 +26,7 @@ test('shows the attributes and controls of each bank account', async ({
       row.getByRole('button', { name: `Account details for ${name}` }),
     ).toBeVisible();
     await expect(
-      row.getByRole('button', { name: `New transaction from ${name}` }),
+      row.getByRole('button', { name: `New fund transfer from ${name}` }),
     ).toBeVisible();
   }
 });

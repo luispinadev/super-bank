@@ -81,6 +81,30 @@ describe('CreateBankAccountDialog', () => {
     });
   });
 
+  it('cannot be submitted twice while the dialog closes after a success', async () => {
+    const { user, dialog, submit, fillValidForm } = await openDialog();
+    await fillValidForm();
+    const submitButton = dialog.getByRole('button', {
+      name: /create account/i,
+    });
+    await submit();
+
+    await screen.findByText('€250.00');
+    // still mounted, as MUI plays an exit transition
+    expect(submitButton).toBeInTheDocument();
+    expect(submitButton).toBeDisabled();
+    expect(postCalls()).toHaveLength(1);
+
+    // and it is enabled again for the next account
+    await waitForElementToBeRemoved(() => screen.queryByRole('dialog'));
+    await user.click(screen.getByRole('button', { name: /create account/i }));
+    expect(
+      within(screen.getByRole('dialog')).getByRole('button', {
+        name: /create account/i,
+      }),
+    ).toBeEnabled();
+  });
+
   it('shows the errors and calls no API when submitting an empty form', async () => {
     const { dialog, submit } = await openDialog();
     await submit();

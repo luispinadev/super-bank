@@ -107,6 +107,29 @@ describe('CreateTransferDialog', () => {
     });
   });
 
+  it('cannot be submitted twice while the dialog closes after a success', async () => {
+    const { user, dialog, submit, fillValidForm } = await openDialog();
+    await fillValidForm();
+    const submitButton = dialog.getByRole('button', {
+      name: /transfer funds/i,
+    });
+    await submit();
+
+    await screen.findByText('Transfer completed');
+    // still mounted, as MUI plays an exit transition
+    expect(submitButton).toBeInTheDocument();
+    expect(submitButton).toBeDisabled();
+    expect(postCalls()).toHaveLength(1);
+
+    // and it is enabled again for the next transfer
+    await waitForElementToBeRemoved(() => screen.queryByRole('dialog'));
+    await user.click(screen.getByRole('button', { name: /create transfer/i }));
+    await screen.findByRole('combobox', { name: /from account/i });
+    expect(
+      await screen.findByRole('button', { name: /transfer funds/i }),
+    ).toBeEnabled();
+  });
+
   it('shows the errors and calls no API when submitting an empty form', async () => {
     const { dialog, submit } = await openDialog();
     await dialog.findByRole('combobox', { name: /from account/i });

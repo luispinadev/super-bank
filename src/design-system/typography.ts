@@ -3,8 +3,8 @@ import type { TypographyVariantsOptions } from '@mui/material/styles';
 export { default as Typography } from '@mui/material/Typography';
 export type { TypographyProps } from '@mui/material/Typography';
 
-// `--font-roboto` is meant to be set by `next/font` in the root layout.
-const fontFamily = 'var(--font-roboto, Roboto), Helvetica, Arial, sans-serif';
+// Roboto is loaded in the root layout, from `@fontsource/roboto`.
+const fontFamily = 'Roboto, Helvetica, Arial, sans-serif';
 
 /*
  * The text styles used throughout the app. Font weights are limited to the

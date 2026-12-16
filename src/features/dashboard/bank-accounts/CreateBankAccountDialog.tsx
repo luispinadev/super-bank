@@ -41,6 +41,7 @@ export default function CreateBankAccountDialog({
   const handleClickOpen = () => {
     // reset here rather than on close, so the form doesn't visibly clear during the exit transition
     createBankAccountForm.reset();
+    setIsSubmitting(false);
     setHasError(false);
     setDialogVisible(true);
   };
