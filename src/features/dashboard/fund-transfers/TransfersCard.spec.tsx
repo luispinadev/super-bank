@@ -1,25 +1,9 @@
-import type { BankAccount, Transaction } from '@/mock-db/types';
+import type { Transaction } from '@/mock-db/types';
+import { bankAccount, ibanOf } from '@/test-util/bankAccount';
 import { renderWithSession } from '@/test-util/renderWithSession';
 import { screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import TransfersCard from './TransfersCard';
-
-const ibanOf = (accountId: number) =>
-  `DK${String(accountId).padStart(16, '0')}`;
-
-const account = (
-  id: number,
-  name: string,
-  currency: string,
-  balance: number,
-): BankAccount => ({
-  id,
-  ownerId: 12,
-  name,
-  currency,
-  balance,
-  iban: ibanOf(id),
-});
 
 const transaction = (
   id: number,
@@ -43,8 +27,8 @@ const EXTERNAL_IBAN = ibanOf(7);
 
 beforeEach(() => {
   const accounts = [
-    account(1, 'Savings', 'EUR', 500),
-    account(2, 'Travel', 'USD', 100),
+    bankAccount(1, 'Savings', 'EUR', 500),
+    bankAccount(2, 'Travel', 'USD', 100),
   ];
   transactions = [];
   getFails = false;

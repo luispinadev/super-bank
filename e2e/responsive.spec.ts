@@ -81,6 +81,13 @@ for (const { device, width, height, sideBySide } of VIEWPORTS) {
     await test.step('the transfer dialog fits the screen', async () => {
       await page.getByRole('button', { name: 'Create transfer' }).click();
       const dialog = page.getByRole('dialog', { name: 'Transfer funds' });
+      await dialog.getByRole('combobox', { name: 'From account' }).click();
+      await page.getByRole('option', { name: 'Main account' }).click();
+      const confirm = dialog.getByRole('button', { name: 'Confirm selection' });
+      await expect(confirm).toBeEnabled();
+      await expect(dialog).toBeInViewport({ ratio: 1 });
+
+      await confirm.click();
       await expect(dialog.getByLabel('Amount')).toBeVisible();
       await expect(dialog).toBeInViewport({ ratio: 1 });
     });

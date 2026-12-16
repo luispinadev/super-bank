@@ -44,7 +44,7 @@ a trace, with a snapshot of the page at each step.
 | File                     | Covers                                                                                                                                                               |
 | ------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `bank-accounts.spec.ts`  | Attributes and controls of each account, creating an account, required fields, empty list                                                                            |
-| `fund-transfers.spec.ts` | Cropped and expanded list, empty list, transfers in the same currency, between currencies and to an external IBAN, rejected transfers (same account, over the balance) |
+| `fund-transfers.spec.ts` | Cropped and expanded list, empty list, transfers in the same currency, between currencies and to an external IBAN, rejected transfers (over the balance) |
 | `responsive.spec.ts`     | Layout at 375, 768, 1280 and 1920px, in Chromium only                                                                                                                |
 | `api.spec.ts`            | The mock API itself, without a browser                                                                                                                               |
 

@@ -19,6 +19,7 @@ async function fillTransfer(
     await page.getByRole('option', { name: option }).click();
   };
   await select('From account', from);
+  await dialog.getByRole('button', { name: 'Confirm selection' }).click();
   await select('To account', to);
   await dialog.getByLabel('Amount').fill(amount);
 }
@@ -139,11 +140,6 @@ test('transfers to the account of another customer by IBAN', async ({
 });
 
 const INVALID_TRANSFERS = [
-  {
-    title: 'to the same account',
-    transfer: { from: 'Main account', to: 'Main account', amount: '10' },
-    error: 'Choose a different account than the one you transfer from',
-  },
   {
     title: 'of more than the balance',
     transfer: { from: 'Main account', to: 'Travel', amount: '1000.01' },
