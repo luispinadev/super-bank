@@ -3,7 +3,8 @@
  *
  * - Seed data lives in `src/mock-db/seed.json` (committed).
  * - Runtime data lives in `.mock-db/db.json` (git-ignored, override with
- *   MOCK_DB_PATH). It is created from the seed on first access.
+ *   MOCK_DB_PATH). It is created from the seed on the first change. Until then,
+ *   reads return the seed data.
  * - Writes are serialized through a promise queue and written atomically
  *   (tmp file + rename).
  */
@@ -36,9 +37,9 @@ export async function readDb(): Promise<Db> {
     return db;
   } catch (err) {
     if ((err as NodeJS.ErrnoException).code !== 'ENOENT') throw err;
-    const db = clone(seed) as Db;
-    await writeDb(db);
-    return db;
+    // not written here: reads don't go through the queue below, so simultaneous
+    // ones would clash with each other, or overwrite a change
+    return clone(seed) as Db;
   }
 }
 

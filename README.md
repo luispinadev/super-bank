@@ -31,7 +31,7 @@ Then open [http://localhost:3000](http://localhost:3000), and either log in as o
 
 ### Mock data
 
-The data is stored in `.mock-db/db.json`, which is created from `src/mock-db/seed.json` on first use. To go back to the initial data, run this while the app is running, then reload the page:
+The data is stored in `.mock-db/db.json`, which is created from `src/mock-db/seed.json` on the first change. To go back to the initial data, run this while the app is running, then reload the page:
 
 ```bash
 curl -X POST http://localhost:3000/api/reset

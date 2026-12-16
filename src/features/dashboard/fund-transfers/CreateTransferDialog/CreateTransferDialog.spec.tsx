@@ -221,6 +221,26 @@ describe('CreateTransferDialog', () => {
     expect(iban).toHaveAccessibleDescription(message);
   });
 
+  it.each([
+    ['as displayed', ibanOf(1)],
+    ['with spaces and in lower case', 'dk00 0000 0000 0000 01'],
+  ])(
+    'rejects the IBAN of the account to transfer from, %s',
+    async (_, originIban) => {
+      await renderAndOpen();
+      await fillValidForm();
+      await select(/to account/i, /external account/i);
+      const iban = input(/destination iban/i);
+      await user.type(iban, originIban);
+      await submit();
+
+      expect(iban).toHaveAccessibleDescription(
+        'This is the account you are transferring from. Enter a different IBAN',
+      );
+      expect(postCalls()).toHaveLength(0);
+    },
+  );
+
   it('allows to correct an unknown IBAN and try again', async () => {
     await renderAndOpen();
     await fillValidForm();

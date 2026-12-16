@@ -3,6 +3,7 @@
 import type { BankAccount } from '@/mock-db/types';
 import { ApiError } from '@/util/api/crud';
 import { useCreateTransfer } from '@/util/api/hooks';
+import { normalizeIban } from '@/util/iban';
 import { useForm } from '@tanstack/react-form';
 import { z } from 'zod';
 
@@ -16,9 +17,6 @@ export const EXTERNAL_ACCOUNT = 'external';
 // length range of IBANs, the shortest and longest among all countries
 const IBAN_MIN_LENGTH = 15;
 const IBAN_MAX_LENGTH = 34;
-
-// IBANs are commonly written in groups separated by spaces
-const removeSpaces = (value: string) => value.replace(/\s/g, '');
 
 interface TransferFundsValues {
   toAccountIban: string; // or EXTERNAL_ACCOUNT, '' = nothing selected
@@ -39,7 +37,7 @@ const defaultValues: TransferFundsValues = {
 // We want them to run always, so that their errors show as soon as they apply
 const always = () => true;
 
-const createTransferFundsSchema = (balance: number) =>
+const createTransferFundsSchema = (fromAccount: BankAccount) =>
   z
     .object({
       toAccountIban: z.string().min(1, 'To account is required'),
@@ -47,13 +45,13 @@ const createTransferFundsSchema = (balance: number) =>
       amount: z
         .number({ error: 'Amount is required' })
         .positive('Amount must be greater than 0')
-        .max(balance, 'Amount exceeds the balance of the account')
+        .max(fromAccount.balance, 'Amount exceeds the balance of the account')
         .multipleOf(0.01, 'Amount can have at most 2 decimals'),
       reference: z.string(),
     })
     .refine(
       ({ toAccountIban, externalIban }) => {
-        const { length } = removeSpaces(externalIban);
+        const { length } = normalizeIban(externalIban);
         return (
           toAccountIban !== EXTERNAL_ACCOUNT ||
           (length >= IBAN_MIN_LENGTH && length <= IBAN_MAX_LENGTH)
@@ -62,6 +60,17 @@ const createTransferFundsSchema = (balance: number) =>
       {
         path: ['externalIban'],
         error: `IBAN must have between ${IBAN_MIN_LENGTH} and ${IBAN_MAX_LENGTH} characters`,
+        when: always,
+      },
+    )
+    .refine(
+      ({ toAccountIban, externalIban }) =>
+        toAccountIban !== EXTERNAL_ACCOUNT ||
+        normalizeIban(externalIban) !== normalizeIban(fromAccount.iban),
+      {
+        path: ['externalIban'],
+        error:
+          'This is the account you are transferring from. Enter a different IBAN',
         when: always,
       },
     );
@@ -84,7 +93,7 @@ export default function useTransferFundsFormState({
   const { mutateAsync: createTransfer } = useCreateTransfer();
   const form = useForm({
     defaultValues,
-    validators: { onChange: createTransferFundsSchema(fromAccount.balance) },
+    validators: { onChange: createTransferFundsSchema(fromAccount) },
     onSubmit: async ({ value }) => {
       // TODO: small bug: If someone picks "External account" and types the IBAN of one of their own accounts, it's still marked as external"
       // in reality, this external flag would best be set by the BE, by checking wether the IBAN belongs to bank..
@@ -95,7 +104,7 @@ export default function useTransferFundsFormState({
         await createTransfer({
           originAccountIBAN: fromAccount.iban,
           destinationAccountIBAN: externalTransfer
-            ? removeSpaces(value.externalIban)
+            ? normalizeIban(value.externalIban)
             : value.toAccountIban,
           amount: value.amount,
           reference: value.reference.trim(),

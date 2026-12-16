@@ -1,4 +1,5 @@
 import { getExampleRate, type Currency } from '@/util/currency';
+import { normalizeIban } from '@/util/iban';
 import { mutate } from './store';
 import type { BankAccount, Transaction } from './types';
 
@@ -22,8 +23,6 @@ export class TransferError extends Error {
     super(message);
   }
 }
-
-const normalizeIban = (iban: string) => iban.replace(/\s/g, '').toUpperCase();
 
 const roundCents = (value: number) => Math.round(value * 100) / 100;
 
