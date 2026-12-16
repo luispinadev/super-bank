@@ -55,7 +55,7 @@ export default function TransfersCard() {
       {isLoading ? (
         <Loading />
       ) : hasError ? (
-        <Typography>Error</Typography>
+        <Typography>Error loading data</Typography>
       ) : transactionDataLoaded && transactions.length === 0 ? (
         <Typography>No fund transfers</Typography>
       ) : transactionDataLoaded ? (

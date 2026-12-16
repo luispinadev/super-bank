@@ -118,6 +118,6 @@ describe('TransfersCard', () => {
   it('shows an error when the transactions cannot be loaded', async () => {
     getFails = true;
     renderCard();
-    expect(await screen.findByText('Error')).toBeVisible();
+    expect(await screen.findByText('Error loading data')).toBeVisible();
   });
 });

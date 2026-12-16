@@ -88,7 +88,8 @@ Unit/Component level tests are co-located, E2E test suites (Playwright) are plac
 
 
 # TODOs (so many..)
-- setup tanstack query (or similar), get rid of the mock API code and tooling
+
+- Error boundaries / fallback UI or similar when data fetching fails
 - would have been great to have sort/filter features, even though typically in this type of app, these would mostly be done BE
 - individual "account details" and "new fund transfer" actions in the individual bank account rows, currentyl just a dummy alert msg
 - properly work on the E2E test suites and integrate them into

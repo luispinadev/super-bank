@@ -43,7 +43,7 @@ export default function BankAccountsCard() {
       ) : accountDataLoaded && bankAccounts.length === 0 ? (
         <Typography>No bank accounts</Typography>
       ) : hasError ? (
-        <Typography>Error</Typography>
+        <Typography>Error fetching customer data</Typography>
       ) : (
         <BankAccountsTable bankAccounts={bankAccounts} />
       )}
